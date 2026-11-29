@@ -14,12 +14,17 @@ if os.name == "nt":
 def encode_message(image_path: str, message: str) -> Image.Image:
     """
     Encodes a secret message into an image using the C++ steganography engine,
-    falling back to the bit-exact Python engine if the binary is unavailable.
+    with an automatic and seamless fallback to the bit-exact Python engine
+    if the C++ binary is missing, unsupported on the host OS, or encounters any error.
     """
-    # 1. Fallback to native Python/NumPy engine if binary is missing
+    try:
+        img = Image.open(image_path).convert("RGB")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid image format: {e}")
+
+    # 1. Fallback immediately if binary does not exist
     if not os.path.exists(STEG_BIN):
         try:
-            img = Image.open(image_path)
             return encode_steg(img, message)
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
@@ -31,7 +36,6 @@ def encode_message(image_path: str, message: str) -> Image.Image:
     output_bin = os.path.join(tmp_dir, f"output_{uuid.uuid4().hex}.bin")
 
     try:
-        img = Image.open(image_path).convert("RGB")
         width, height = img.size
 
         with open(input_bin, "wb") as f:
@@ -46,10 +50,11 @@ def encode_message(image_path: str, message: str) -> Image.Image:
         )
 
         if result.returncode != 0:
-            raise HTTPException(
-                status_code=400,
-                detail=result.stderr.strip() or "Unknown error during encoding",
-            )
+            print(f"[encode_bridge] C++ steg returned code {result.returncode} -> Falling back to bit-exact Python engine")
+            return encode_steg(img, message)
+
+        if not os.path.exists(output_bin):
+            return encode_steg(img, message)
 
         with open(output_bin, "rb") as f:
             out_bytes = f.read()
@@ -57,14 +62,16 @@ def encode_message(image_path: str, message: str) -> Image.Image:
         out_img = Image.frombytes("RGB", (width, height), out_bytes)
         return out_img
 
-    except subprocess.SubprocessError:
-        # If binary fails to run (e.g. system DLL or permission error), fallback to Python
+    except Exception as e:
+        print(f"[encode_bridge] Exception in C++ steg: {e} -> Seamless Python fallback")
         try:
             return encode_steg(img, message)
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=str(e))
+        except Exception as inner_e:
+            raise HTTPException(status_code=400, detail=str(inner_e))
     finally:
         if os.path.exists(input_bin):
-            os.remove(input_bin)
+            try: os.remove(input_bin)
+            except: pass
         if os.path.exists(output_bin):
-            os.remove(output_bin)
+            try: os.remove(output_bin)
+            except: pass

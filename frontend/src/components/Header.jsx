@@ -1,9 +1,27 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from "../theme/ThemeContext";
 import API_BASE_URL from "../api/apiConfig";
 
 function Header() {
   const { theme, isDark } = useTheme();
+  const [engineStatus, setEngineStatus] = useState("Engine Active");
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/health`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.profile) {
+          if (data.profile.mode === "LIGHTWEIGHT_DIP") {
+            setEngineStatus("Smart DIP Engine • Active");
+          } else {
+            setEngineStatus("Neural Engine v2.0 • Active");
+          }
+        }
+      })
+      .catch(() => {
+        setEngineStatus("Smart Engine • Ready");
+      });
+  }, []);
 
   return (
     <header
@@ -35,7 +53,7 @@ function Header() {
           color: isDark ? "#34d399" : "#059669",
         }}>
           <span style={styles.pulseDot} />
-          <span>Neural Engine v2.0 • Active</span>
+          <span>{engineStatus}</span>
         </div>
 
         <a

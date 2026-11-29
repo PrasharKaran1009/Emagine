@@ -14,8 +14,8 @@ function ProcessingHistory({ result, selectedStep, onStepClick }) {
     },
     "2_upscale": {
       title: "Super-Resolution",
-      desc: "Real-ESRGAN Compact AI",
-      badge: "NEURAL",
+      desc: "Adaptive DIP / AI Upscale",
+      badge: "SCALE",
     },
     "3_clahe": {
       title: "CLAHE Equalization",

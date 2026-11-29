@@ -14,11 +14,17 @@ if os.name == "nt":
 def decode_message(image_path: str) -> str:
     """
     Decodes a message from an image using the C++ steganography engine,
-    falling back to the bit-exact Python engine if the binary is unavailable.
+    falling back seamlessly to the bit-exact Python engine if the binary is unavailable
+    or encounters any host execution errors.
     """
+    try:
+        img = Image.open(image_path).convert("RGB")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid image format: {e}")
+
+    # 1. Fallback immediately if binary does not exist
     if not os.path.exists(STEG_BIN):
         try:
-            img = Image.open(image_path)
             return decode_steg(img)
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
@@ -29,7 +35,6 @@ def decode_message(image_path: str) -> str:
     input_bin = os.path.join(tmp_dir, f"input_{uuid.uuid4().hex}.bin")
 
     try:
-        img = Image.open(image_path).convert("RGB")
         width, height = img.size
         with open(input_bin, "wb") as f:
             f.write(img.tobytes())
@@ -42,18 +47,18 @@ def decode_message(image_path: str) -> str:
         )
 
         if result.returncode != 0:
-            raise HTTPException(
-                status_code=400,
-                detail=result.stderr.strip() or "Unknown error during decoding",
-            )
+            print(f"[decode_bridge] C++ steg returned code {result.returncode} -> Falling back to bit-exact Python engine")
+            return decode_steg(img)
 
         return result.stdout
 
-    except subprocess.SubprocessError:
+    except Exception as e:
+        print(f"[decode_bridge] Exception in C++ steg: {e} -> Seamless Python fallback")
         try:
             return decode_steg(img)
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=str(e))
+        except Exception as inner_e:
+            raise HTTPException(status_code=400, detail=str(inner_e))
     finally:
         if os.path.exists(input_bin):
-            os.remove(input_bin)
+            try: os.remove(input_bin)
+            except: pass

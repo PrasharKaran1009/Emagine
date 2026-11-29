@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from enhancement.pipeline import process_pipeline, process_pipeline_stream
+from enhancement.utils.resource_decision import decision_maker
 from encoding.encode_bridge import encode_message
 from decoding.decode_bridge import decode_message
 
@@ -55,6 +56,16 @@ def prune_expired_outputs(max_age_seconds: int = 3600):
                 pass
     except Exception as e:
         print(f"Error during cache pruning: {e}")
+
+
+@app.get("/health")
+@app.get("/api/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "profile": decision_maker.get_profile(),
+        "timestamp": time.time(),
+    }
 
 
 @app.post("/process")
