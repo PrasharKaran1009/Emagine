@@ -75,3 +75,14 @@ MAX_AI_PIXELS = _env_int("EMAGINE_MAX_AI_PIXELS", 1_000_000)  # ~1MP
 
 # Force plain bicubic and skip every model path.
 FORCE_CPU_RESIZE = _env_bool("EMAGINE_FORCE_CPU_RESIZE", False)
+
+# =========================
+# Resource Constraints & Cloud Timeouts
+# =========================
+# Enable on ultra-low-memory cloud instances (e.g. Render 512MB RAM free tier).
+# Automatically bypasses heavy neural tensor passes and uses lightweight fallback.
+LOW_RESOURCE_MODE = _env_bool("EMAGINE_LOW_RESOURCE_MODE", False)
+
+# Maximum seconds allowed for super-resolution before dropping to fast fallback.
+# Prevents Gunicorn worker timeouts (30s) on slow shared CPUs.
+UPSCALE_TIMEOUT = _env_int("EMAGINE_UPSCALE_TIMEOUT", 10)

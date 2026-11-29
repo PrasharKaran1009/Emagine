@@ -30,3 +30,37 @@ def test_enhancement_pipeline_stream():
     assert "2_upscale" in steps_emitted
     assert "5_sharpen" in steps_emitted
     assert "6_final" in steps_emitted
+
+
+def test_low_resource_mode_fallback():
+    from enhancement.utils import config
+    from enhancement.modules.resize import enhance_resolution
+
+    # Force low resource mode
+    original_mode = getattr(config, "LOW_RESOURCE_MODE", False)
+    config.LOW_RESOURCE_MODE = True
+    try:
+        img = np.random.randint(50, 200, (100, 100, 3), dtype=np.uint8)
+        upscaled = enhance_resolution(img, scale=2)
+        assert upscaled is not None
+        assert upscaled.shape[0] == 200
+        assert upscaled.shape[1] == 200
+    finally:
+        config.LOW_RESOURCE_MODE = original_mode
+
+
+def test_upscale_timeout_guard_fallback():
+    from enhancement.utils import config
+    from enhancement.modules.resize import enhance_resolution
+
+    # Set artificial tiny timeout to trigger fallback immediately
+    original_timeout = getattr(config, "UPSCALE_TIMEOUT", 10)
+    config.UPSCALE_TIMEOUT = 0.0001
+    try:
+        img = np.random.randint(50, 200, (100, 100, 3), dtype=np.uint8)
+        upscaled = enhance_resolution(img, scale=2)
+        assert upscaled is not None
+        assert upscaled.shape[0] == 200
+        assert upscaled.shape[1] == 200
+    finally:
+        config.UPSCALE_TIMEOUT = original_timeout

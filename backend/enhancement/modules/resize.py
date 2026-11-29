@@ -2,6 +2,7 @@ import cv2
 import os
 import subprocess
 import tempfile
+import concurrent.futures
 from enhancement.utils import config
 from enhancement.modules.onnx_superres import upscale_with_onnx
 
@@ -200,25 +201,48 @@ def enhance_resolution(image, scale=2):
         print("Forced OpenCV bicubic resize")
         return resize_image(image, scale=scale)
 
-    # 1. Universal Cloud & CPU Neural Super-Resolution (ONNX Real-ESRGAN Compact)
-    # Works 100% reliably in cloud containers (Render, Railway, Fly.io, Docker)
-    if getattr(config, "USE_ONNX_SUPERRES", True):
-        try:
-            upscaled = upscale_with_onnx(image, scale=scale)
+    # Low-Resource Cloud Mode: skip heavy tensor compute to guarantee zero OOM
+    if getattr(config, "LOW_RESOURCE_MODE", False):
+        print("Low-resource cloud mode active: using lightweight super-resolution fallback")
+        if getattr(config, "USE_DNN_SUPERRES", True):
+            upscaled = _upscale_with_dnn_superres(image, scale=scale)
             if upscaled is not None:
-                print(f"Using Universal ONNX Real-ESRGAN (x{scale})")
                 return upscaled
-        except Exception as e:
-            print("ONNX super-res attempt failed:", e)
+        return resize_image(image, scale=scale)
 
-    # 2. Native Vulkan GPU Real-ESRGAN (when GPU and binaries are available)
-    if getattr(config, "USE_AI_UPSCALE", True):
-        height, width = image.shape[:2]
-        if height * width <= config.MAX_AI_PIXELS:
-            upscaled = _upscale_with_realesrgan_ncnn_vulkan(image, scale=scale)
+    # Helper for neural upscaling pass
+    def _run_neural_upscale():
+        # 1. Universal Cloud ONNX Real-ESRGAN Compact
+        if getattr(config, "USE_ONNX_SUPERRES", True):
+            try:
+                upscaled = upscale_with_onnx(image, scale=scale)
+                if upscaled is not None:
+                    return upscaled
+            except Exception as e:
+                print("ONNX super-res attempt failed:", e)
+
+        # 2. Native Vulkan GPU Real-ESRGAN
+        if getattr(config, "USE_AI_UPSCALE", True):
+            height, width = image.shape[:2]
+            if height * width <= config.MAX_AI_PIXELS:
+                upscaled = _upscale_with_realesrgan_ncnn_vulkan(image, scale=scale)
+                if upscaled is not None:
+                    return upscaled
+        return None
+
+    # Execute neural upscale with timeout guard to prevent worker hangs
+    timeout_sec = getattr(config, "UPSCALE_TIMEOUT", 10)
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_run_neural_upscale)
+            upscaled = future.result(timeout=timeout_sec)
             if upscaled is not None:
-                print("Using RealESRGAN Vulkan GPU")
+                print(f"Neural super-resolution completed successfully (x{scale})")
                 return upscaled
+    except concurrent.futures.TimeoutError:
+        print(f"Neural upscaling exceeded timeout guard ({timeout_sec}s) -> dropping to fast fallback")
+    except Exception as e:
+        print(f"Neural upscaling encountered error: {e} -> dropping to fast fallback")
 
     # 3. CPU deep-learning super-resolution (Render-safe OpenCV DNN).
     if getattr(config, "USE_DNN_SUPERRES", True):

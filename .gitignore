@@ -58,10 +58,15 @@ Thumbs.db
 # Ignore input/output images
 backend/input/*
 backend/output/*
-
-# Keep folder structure (important)
+output/*
 !backend/input/.gitkeep
 !backend/output/.gitkeep
+!output/.gitkeep
+
+# Temporary test images & runner cache
+test_*.png
+tiny.png
+.pytest_cache/
 
 # Optional: allow one sample image
 # !backend/input/sample.jpg
