@@ -14,7 +14,7 @@ function ProcessingHistory({ result, selectedStep, onStepClick }) {
     },
     "2_upscale": {
       title: "Super-Resolution",
-      desc: "Adaptive DIP / AI Upscale",
+      desc: "Super-Light DIP / AI Upscale",
       badge: "SCALE",
     },
     "3_clahe": {

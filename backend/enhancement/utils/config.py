@@ -16,6 +16,13 @@ def _env_int(name, default):
 
 
 # =========================
+# Engine Mode Switch
+# =========================
+# "super_light": Pure DIP mathematical pipeline, zero heavy models, optimized for free-tier links (Render, Vercel, Railway).
+# "better_alternative": Heavy neural Real-ESRGAN / Vulkan / C++ engine for dedicated servers or when a domain/VPS is purchased.
+ENGINE_MODE = os.getenv("EMAGINE_ENGINE_MODE", "super_light").lower()
+
+# =========================
 # Input guard
 # =========================
 # Longest side of the INPUT image. Larger inputs are downscaled first so no

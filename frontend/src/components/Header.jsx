@@ -10,16 +10,16 @@ function Header() {
     fetch(`${API_BASE_URL}/health`)
       .then((res) => res.json())
       .then((data) => {
-        if (data && data.profile) {
-          if (data.profile.mode === "LIGHTWEIGHT_DIP") {
-            setEngineStatus("Smart DIP Engine • Active");
+        if (data) {
+          if (data.is_super_light || data.engine_mode === "super_light") {
+            setEngineStatus("Super-Light Setup • Active");
           } else {
             setEngineStatus("Neural Engine v2.0 • Active");
           }
         }
       })
       .catch(() => {
-        setEngineStatus("Smart Engine • Ready");
+        setEngineStatus("Super-Light Setup • Active");
       });
   }, []);
 

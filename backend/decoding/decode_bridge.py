@@ -1,11 +1,10 @@
 import os
-import uuid
-import subprocess
 from PIL import Image
 from fastapi import HTTPException
 from encoding.steg_native import decode_steg
+from enhancement.utils import config
 
-# Path to the compiled C++ engine
+# Path to the compiled C++ engine (used in better_alternative mode)
 STEG_BIN = os.path.join(os.path.dirname(__file__), "..", "encoding", "steg")
 if os.name == "nt":
     STEG_BIN += ".exe"
@@ -13,25 +12,29 @@ if os.name == "nt":
 
 def decode_message(image_path: str) -> str:
     """
-    Decodes a message from an image using the C++ steganography engine,
-    falling back seamlessly to the bit-exact Python engine if the binary is unavailable
-    or encounters any host execution errors.
+    Decodes secret message from an image.
+    - By default (super_light): Uses in-memory pure Python engine (zero disk I/O, works everywhere).
+    - In better_alternative mode: Dispatches to C++ binary if available.
     """
     try:
         img = Image.open(image_path).convert("RGB")
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid image format: {e}")
 
-    # 1. Fallback immediately if binary does not exist
-    if not os.path.exists(STEG_BIN):
+    engine_mode = getattr(config, "ENGINE_MODE", "super_light")
+
+    # In super-light setup, always run pure in-memory Python steganography
+    if engine_mode != "better_alternative" or not os.path.exists(STEG_BIN):
         try:
             return decode_steg(img)
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
 
+    # Better Alternative (C++ SIMD Subprocess)
+    import uuid
+    import subprocess
     tmp_dir = os.path.join(os.path.dirname(__file__), "..", "tmp")
     os.makedirs(tmp_dir, exist_ok=True)
-
     input_bin = os.path.join(tmp_dir, f"input_{uuid.uuid4().hex}.bin")
 
     try:
@@ -43,21 +46,15 @@ def decode_message(image_path: str) -> str:
             [STEG_BIN, "decode", input_bin, str(width), str(height)],
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=20,
         )
 
         if result.returncode != 0:
-            print(f"[decode_bridge] C++ steg returned code {result.returncode} -> Falling back to bit-exact Python engine")
             return decode_steg(img)
 
         return result.stdout
-
-    except Exception as e:
-        print(f"[decode_bridge] Exception in C++ steg: {e} -> Seamless Python fallback")
-        try:
-            return decode_steg(img)
-        except Exception as inner_e:
-            raise HTTPException(status_code=400, detail=str(inner_e))
+    except Exception:
+        return decode_steg(img)
     finally:
         if os.path.exists(input_bin):
             try: os.remove(input_bin)

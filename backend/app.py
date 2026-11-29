@@ -10,6 +10,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request, Bac
 from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from enhancement.utils import config
 from enhancement.pipeline import process_pipeline, process_pipeline_stream
 from enhancement.utils.resource_decision import decision_maker
 from encoding.encode_bridge import encode_message
@@ -61,9 +62,12 @@ def prune_expired_outputs(max_age_seconds: int = 3600):
 @app.get("/health")
 @app.get("/api/health")
 async def health_check():
+    mode = getattr(config, "ENGINE_MODE", "super_light")
     return {
         "status": "healthy",
-        "profile": decision_maker.get_profile(),
+        "engine_mode": mode,
+        "is_super_light": (mode == "super_light"),
+        "description": "Super-Light Setup (Link-Ready DIP)" if mode == "super_light" else "Better Alternative (Neural / GPU Engine)",
         "timestamp": time.time(),
     }
 
