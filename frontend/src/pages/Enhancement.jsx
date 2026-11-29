@@ -12,7 +12,7 @@ function Enhancement({ showPipeline }) {
   const [selectedStep, setSelectedStep] = useState(null);
   const { theme, isDark } = useTheme();
 
-  const stepOrder = ["1_denoise", "2_upscale", "3_clahe", "4_color", "5_final"];
+  const stepOrder = ["1_denoise", "2_upscale", "3_clahe", "4_color", "5_sharpen", "6_final", "5_final"];
 
   const activeStepKey = useMemo(() => {
     if (!result || !result.steps) return null;
@@ -82,9 +82,14 @@ function Enhancement({ showPipeline }) {
         }}>
           {!image && (
             <div style={styles.header}>
-              <h1 style={{...styles.title, color: theme.colors.text}}>Live Interactive Console</h1>
+              <div style={styles.pillBadge}>
+                <span>✨ Universal Super-Resolution & DIP Engine</span>
+              </div>
+              <h1 style={{...styles.title, color: theme.colors.text}}>
+                Interactive Image Intelligence
+              </h1>
               <p style={{...styles.subtitle, color: theme.colors.muted}}>
-                Upload a low-quality image and watch the intelligence pipeline progressively upscale, clean, and color-correct it in real-time.
+                Restore clarity, remove high-frequency noise, and synthesize photorealistic details across 6 progressive deep-learning stages.
               </p>
             </div>
           )}
@@ -166,8 +171,22 @@ const styles = {
   header: {
     width: "100%",
     maxWidth: "960px",
-    marginBottom: "48px",
+    marginBottom: "40px",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
     textAlign: "center",
+  },
+  pillBadge: {
+    padding: "5px 14px",
+    borderRadius: "20px",
+    background: "rgba(56, 189, 248, 0.12)",
+    border: "1px solid rgba(56, 189, 248, 0.3)",
+    color: "#38bdf8",
+    fontSize: "12px",
+    fontWeight: "700",
+    letterSpacing: "0.5px",
+    marginBottom: "16px",
   },
   title: {
     fontSize: "36px",

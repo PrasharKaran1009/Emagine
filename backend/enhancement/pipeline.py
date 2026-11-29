@@ -99,7 +99,8 @@ def process_pipeline(image):
     print("Sharpen strength:", sharp_strength)
 
     image = sharpen_image(image, strength=sharp_strength)
-    results["5_final"] = image.copy()
+    results["5_sharpen"] = image.copy()
+    results["6_final"] = image.copy()
 
     return image, results
 
@@ -144,4 +145,7 @@ def process_pipeline_stream(image):
     sharpness = analysis["sharpness"]
     sharp_strength = 2.0 if sharpness < 50 else 1.5 if sharpness < 150 else 1.0
     image = sharpen_image(image, strength=sharp_strength)
-    yield ("5_final", image.copy())
+    yield ("5_sharpen", image.copy())
+
+    # 6. Final Render
+    yield ("6_final", image.copy())

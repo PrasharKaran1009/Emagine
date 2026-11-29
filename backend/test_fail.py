@@ -1,6 +1,10 @@
 import os
+import sys
 from PIL import Image
-from steg_bridge import encode_message
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from encoding.encode_bridge import encode_message
 
 def test_failure():
     # 2x2 image = 4 pixels = 12 channels. Too small.

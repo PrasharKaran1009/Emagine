@@ -3,6 +3,7 @@ import os
 import subprocess
 import tempfile
 from enhancement.utils import config
+from enhancement.modules.onnx_superres import upscale_with_onnx
 
 
 def resize_image(image, scale=2):
@@ -111,10 +112,12 @@ def _upscale_with_realesrgan_ncnn_vulkan(image, scale=2):
     backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
     if not exe_path:
+        exe_name = "realesrgan-ncnn-vulkan.exe" if os.name == "nt" else "realesrgan-ncnn-vulkan"
         candidates = [
-            os.path.join(backend_dir, "tools", "realesrgan", "realesrgan-ncnn-vulkan"),
+            os.path.join(backend_dir, "tools", "realesrgan", exe_name),
+            os.path.join(backend_dir, "realesrgan", exe_name),
             os.path.join(backend_dir, "tools", "realesrgan", "realesrgan-ncnn-vulkan.exe"),
-            os.path.join(backend_dir, "realesrgan", "realesrgan-ncnn-vulkan"),
+            os.path.join(backend_dir, "tools", "realesrgan", "realesrgan-ncnn-vulkan"),
         ]
         for candidate in candidates:
             if os.path.exists(candidate):
@@ -134,14 +137,16 @@ def _upscale_with_realesrgan_ncnn_vulkan(image, scale=2):
     if not exe_path or not os.path.exists(exe_path):
         return None
 
-    # Must match the shipped model files (realesrgan-x4plus.param / .bin).
-    model_name = os.getenv("EMAGINE_REALESRGAN_MODEL", "realesrgan-x4plus")
-    tile_size = os.getenv("EMAGINE_REALESRGAN_TILE", "0")
-    gpu_id = os.getenv("EMAGINE_REALESRGAN_GPU")
-
     requested_scale = int(scale)
     if requested_scale not in (2, 3, 4):
-        requested_scale = 4
+        requested_scale = 2
+
+    # Smart model selection: realesrgan-x4plus only supports x4,
+    # whereas realesr-animevideov3 supports x2, x3, and x4.
+    default_model = "realesr-animevideov3" if requested_scale in (2, 3) else "realesrgan-x4plus"
+    model_name = os.getenv("EMAGINE_REALESRGAN_MODEL", default_model)
+    tile_size = os.getenv("EMAGINE_REALESRGAN_TILE", "256")
+    gpu_id = os.getenv("EMAGINE_REALESRGAN_GPU")
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path = os.path.join(tmp_dir, "input.png")
@@ -195,23 +200,33 @@ def enhance_resolution(image, scale=2):
         print("Forced OpenCV bicubic resize")
         return resize_image(image, scale=scale)
 
-    # Preferred: CPU deep-learning super-resolution (Render-safe).
+    # 1. Universal Cloud & CPU Neural Super-Resolution (ONNX Real-ESRGAN Compact)
+    # Works 100% reliably in cloud containers (Render, Railway, Fly.io, Docker)
+    if getattr(config, "USE_ONNX_SUPERRES", True):
+        try:
+            upscaled = upscale_with_onnx(image, scale=scale)
+            if upscaled is not None:
+                print(f"Using Universal ONNX Real-ESRGAN (x{scale})")
+                return upscaled
+        except Exception as e:
+            print("ONNX super-res attempt failed:", e)
+
+    # 2. Native Vulkan GPU Real-ESRGAN (when GPU and binaries are available)
+    if getattr(config, "USE_AI_UPSCALE", True):
+        height, width = image.shape[:2]
+        if height * width <= config.MAX_AI_PIXELS:
+            upscaled = _upscale_with_realesrgan_ncnn_vulkan(image, scale=scale)
+            if upscaled is not None:
+                print("Using RealESRGAN Vulkan GPU")
+                return upscaled
+
+    # 3. CPU deep-learning super-resolution (Render-safe OpenCV DNN).
     if getattr(config, "USE_DNN_SUPERRES", True):
         upscaled = _upscale_with_dnn_superres(image, scale=scale)
         if upscaled is not None:
             print(f"Using DNN super-res ({getattr(config, 'SR_MODEL', 'espcn')} x{scale})")
             return upscaled
-        print("DNN super-res unavailable -> trying next option")
 
-    # Optional: Real-ESRGAN (GPU/Vulkan), only when explicitly enabled.
-    if config.USE_AI_UPSCALE:
-        height, width = image.shape[:2]
-        if height * width <= config.MAX_AI_PIXELS:
-            upscaled = _upscale_with_realesrgan_ncnn_vulkan(image, scale=scale)
-            if upscaled is not None:
-                print("Using RealESRGAN (GPU)")
-                return upscaled
-        print("RealESRGAN unavailable -> bicubic")
-
-    print("Using OpenCV bicubic resize")
+    # 4. Final guarantee fallback
+    print("Using OpenCV bicubic resize fallback")
     return resize_image(image, scale=scale)

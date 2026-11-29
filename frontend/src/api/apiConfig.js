@@ -1,4 +1,8 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "https://emagine.onrender.com";
+const API_BASE_URL = import.meta.env.VITE_API_URL || (
+  typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:8000"
+    : "https://emagine.onrender.com"
+);
 
 export const API_ENDPOINTS = {
   PROCESS: `${API_BASE_URL}/process`,

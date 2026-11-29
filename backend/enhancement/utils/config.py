@@ -35,6 +35,13 @@ DENOISE_STRENGTH = 5
 # free tier; bump to 4 (EMAGINE_UPSCALE_FACTOR=4) on a beefier instance.
 UPSCALE_FACTOR = _env_int("EMAGINE_UPSCALE_FACTOR", 2)
 
+# =========================
+# ONNX Neural Super-Resolution (Universal Cloud & CPU)
+# =========================
+# Cross-platform Real-ESRGAN Compact running via ONNX Runtime.
+# High-fidelity learned upscaling with zero Vulkan/GPU driver dependencies.
+USE_ONNX_SUPERRES = _env_bool("EMAGINE_USE_ONNX_SR", True)
+
 # CPU deep-learning super-resolution (OpenCV dnn_superres). Works without a GPU,
 # so this is the default upscaler in production.
 USE_DNN_SUPERRES = _env_bool("EMAGINE_USE_DNN_SR", True)
@@ -59,11 +66,11 @@ CONTRAST = 1.08
 SHARPEN_STRENGTH = 1.2
 
 # =========================
-# Real-ESRGAN (ncnn / Vulkan) — GPU only
+# Real-ESRGAN (ncnn / Vulkan)
 # =========================
-# Requires a Vulkan-capable GPU + drivers, which Render web services do NOT have.
-# OFF by default; enable only on a local machine with a GPU.
-USE_AI_UPSCALE = _env_bool("EMAGINE_USE_REALESRGAN", False)
+# Enables state-of-the-art super-resolution when available; gracefully falls
+# back to OpenCV DNN super-resolution if unsupported.
+USE_AI_UPSCALE = _env_bool("EMAGINE_USE_REALESRGAN", True)
 MAX_AI_PIXELS = _env_int("EMAGINE_MAX_AI_PIXELS", 1_000_000)  # ~1MP
 
 # Force plain bicubic and skip every model path.
