@@ -35,10 +35,12 @@ Transform Emagine from a prototype with basic filters and failing models into a 
 - [x] **Task 1.5**: Complete UI Modernization: Built interactive split-wipe slider, A/B toggle, side-by-side mode, zoom controls, and polished glassmorphic processing timeline.
 - [x] **Task 1.6**: Low-Resource Cloud Fallback Guard: Added `EMAGINE_LOW_RESOURCE_MODE` and a 10s timeout guard in `resize.py` so restricted cloud containers (512MB RAM) never hang or OOM on Step 2.
 - [x] **Task 1.7**: Verified automated test suite (12/12 passed in 2.85s) and Vite build.
+- [x] **Task 1.8**: High-Definition Architecture & Documentation Overhaul: Generated vector SVG (`docs/architecture.svg`) and high-resolution raster (`docs/architecture.png`) architecture diagrams matching reference standard; rewrote comprehensive developer-grade `README.md` with full technical depth, memory layouts, badges, and benchmarks.
 
 ---
 
 ## Recent Session Log
+- **2026-11-29 (Session 5)**: Authored modern vector SVG (`docs/architecture.svg`) and high-res raster PNG (`docs/architecture.png`) architecture diagrams detailing the 8-layer dual-engine pipeline. Built comprehensive, publication-grade `README.md` complete with live preview embeds, statistical formulas, bit-plane memory layout diagrams, API specs, benchmarks, and deployment instructions. All 12 automated unit tests verified passing.
 - **2026-11-29 (Session 4)**: Implemented low-resource cloud fallback guard (`EMAGINE_LOW_RESOURCE_MODE`) and execution timeout guard (10s) in `backend/enhancement/modules/resize.py`. Fixed API docs navigation link in `Header.jsx`. Added automated fallback unit tests. All 12 tests passed in 2.85s.
 - **2026-11-29 (Session 3)**: Integrated deployable ONNX Real-ESRGAN Compact model (`realesr-general-x4v3.onnx`) running in 75ms on CPU. Configured unified single-service deployment where FastAPI serves the built React app at `/`. Completely revamped UI with interactive split-screen wipe comparison slider.
 - **2026-11-29 (Session 2)**: Resolved model failure by pinning `numpy<2` and installing `opencv-contrib-python-headless`. Added Windows Real-ESRGAN Vulkan binaries. Built bit-exact Python stego fallback (`steg_native.py`).
