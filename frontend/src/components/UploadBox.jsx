@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useTheme } from "../theme/ThemeContext";
-import { API_ENDPOINTS } from "../api/apiConfig";
+import { useTheme } from "../theme/themeContextValue";
+import { streamEnhancement } from "../api/emagineApi";
 
-function UploadBox({ setImage, setProcessing, setResult, onUpload }) {
+function UploadBox({ setImage, setProcessing, setResult, setError, onUpload }) {
   const [dragging, setDragging] = useState(false);
   const { theme, isDark } = useTheme();
 
@@ -11,6 +11,7 @@ function UploadBox({ setImage, setProcessing, setResult, onUpload }) {
 
     const url = URL.createObjectURL(file);
 
+    if (setError) setError(null);
     if (setImage) setImage(url);
     if (setResult) setResult(null);
     if (setProcessing) setProcessing(true);
@@ -22,59 +23,26 @@ function UploadBox({ setImage, setProcessing, setResult, onUpload }) {
     }
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
+      const streamedResult = { steps: {} };
+      if (setResult) setResult(streamedResult);
 
-      const res = await fetch(API_ENDPOINTS.PROCESS_STREAM, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) throw new Error("Failed to process image");
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder("utf-8");
-      let done = false;
-
-      let streamedResult = { steps: {} };
-      setResult(streamedResult);
-
-      while (!done) {
-        const { value, done: readerDone } = await reader.read();
-        done = readerDone;
-        if (value) {
-          const chunk = decoder.decode(value, { stream: true });
-          const parts = chunk.split("\n").filter((p) => p.trim());
-          for (let p of parts) {
-            try {
-              const data = json_safe_parse(p);
-              if (data && data.step && data.url) {
-                streamedResult.steps[data.step] = data.url;
-
-                if (data.step === "5_final" || data.step === "6_final") {
-                  streamedResult.final = data.url;
-                }
-
-                setResult({ ...streamedResult, steps: { ...streamedResult.steps } });
-              }
-            } catch (err) {
-              console.error("Parse error chunk:", err);
-            }
+      await streamEnhancement(file, {
+        onStep: (step, stepUrl) => {
+          streamedResult.steps[step] = stepUrl;
+          if (step === "6_final" || step === "5_final") {
+            streamedResult.final = stepUrl;
           }
-        }
-      }
+          if (setResult) {
+            setResult({ ...streamedResult, steps: { ...streamedResult.steps } });
+          }
+        },
+      });
     } catch (err) {
-      console.error("Upload failed:", err);
+      if (setError) {
+        setError(err.message || "Failed to enhance image. Please try again.");
+      }
     } finally {
-      setProcessing(false);
-    }
-  };
-
-  const json_safe_parse = (str) => {
-    try {
-      return JSON.parse(str);
-    } catch {
-      return null;
+      if (setProcessing) setProcessing(false);
     }
   };
 

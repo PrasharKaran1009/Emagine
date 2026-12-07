@@ -1,3 +1,4 @@
+import logging
 from enhancement.modules.conversion import apply_clahe_hsv
 from enhancement.modules.smoothing import denoise_image
 from enhancement.modules.resize import enhance_resolution, cap_input_size
@@ -6,124 +7,45 @@ from enhancement.modules.color_enhance import boost_saturation, adjust_brightnes
 from enhancement.utils import config
 from enhancement.utils.analyzer import analyze_image
 
+logger = logging.getLogger("emagine.pipeline")
 
-def process_pipeline(image):
-    if image is None:
-        raise ValueError("process_pipeline requires a valid image array")
 
-    results = {}
-
-    # Bound the working resolution so no step overruns a small CPU host.
-    image = cap_input_size(image)
-
-    # 🔥 Analyze image FIRST
-    analysis = analyze_image(image)
-    print("Analysis:", analysis)
-
+def _select_adaptive_parameters(analysis: dict) -> dict:
+    """Derive adaptive filter parameters from image statistics."""
     brightness = analysis["brightness"]
     noise = analysis["noise"]
-
-    # =========================
-    # 1. Adaptive Denoise
-    # =========================
-    if noise < 50:
-        strength = 3
-    elif noise < 150:
-        strength = 5
-    else:
-        strength = 8
-
-    print("Denoise strength:", strength)
-
-    image = denoise_image(image, strength=strength)
-    results["1_denoise"] = image.copy()
-
-    # =========================
-    # 2. Upscale
-    # =========================
-    image = enhance_resolution(image, scale=config.UPSCALE_FACTOR)
-    results["2_upscale"] = image.copy()
-
-    # =========================
-    # 3. Adaptive CLAHE
-    # =========================
-    if brightness < 80:
-        clip = 2.5
-    elif brightness < 150:
-        clip = 1.8
-    else:
-        clip = 1.2
-
-    print("CLAHE clip:", clip)
-
-    image = apply_clahe_hsv(
-        image,
-        clip_limit=clip,
-        tile_size=config.CLAHE_TILE_SIZE
-    )
-    results["3_clahe"] = image.copy()
-
-    # =========================
-    # 4. Adaptive Color
-    # =========================
-    if brightness < 80:
-        sat = 1.2
-    elif brightness > 180:
-        sat = 1.05
-    else:
-        sat = 1.1
-
-    print("Saturation:", sat)
-
-    image = boost_saturation(image, scale=sat)
-
-    image = adjust_brightness_contrast(
-        image,
-        brightness=config.BRIGHTNESS,
-        contrast=config.CONTRAST
-    )
-    results["4_color"] = image.copy()
-
-    # =========================
-    # 5. Sharpen
-    # =========================
     sharpness = analysis["sharpness"]
 
-    if sharpness < 50:
-        sharp_strength = 2.0   # very blurry
-    elif sharpness < 150:
-        sharp_strength = 1.5
-    else:
-        sharp_strength = 1.0   # already sharp → don't overdo
+    denoise_strength = 3 if noise < 50 else 5 if noise < 150 else 8
+    clahe_clip = 2.5 if brightness < 80 else 1.8 if brightness < 150 else 1.2
+    saturation = 1.2 if brightness < 80 else 1.05 if brightness > 180 else 1.1
+    sharpen_strength = 2.0 if sharpness < 50 else 1.5 if sharpness < 150 else 1.0
 
-    print("Sharpen strength:", sharp_strength)
-
-    image = sharpen_image(image, strength=sharp_strength)
-    results["5_sharpen"] = image.copy()
-    results["6_final"] = image.copy()
-
-    return image, results
+    return {
+        "denoise_strength": denoise_strength,
+        "clahe_clip": clahe_clip,
+        "saturation": saturation,
+        "sharpen_strength": sharpen_strength,
+    }
 
 
 def process_pipeline_stream(image):
     """
-    Generator version of process_pipeline.
-    Yields (step_name, current_image) after each pipeline step.
+    Generator executing the 6-stage progressive enhancement pipeline.
+    Yields (step_name, image_copy) after each stage.
     """
     if image is None:
         raise ValueError("process_pipeline requires a valid image array")
 
-    # Bound the working resolution so no step overruns a small CPU host.
+    # Bound working resolution so downstream steps remain within memory/time limits.
     image = cap_input_size(image)
 
-    # Analyze
     analysis = analyze_image(image)
-    brightness = analysis["brightness"]
-    noise = analysis["noise"]
+    params = _select_adaptive_parameters(analysis)
+    logger.debug("Image analysis=%s params=%s", analysis, params)
 
     # 1. Adaptive Denoise
-    strength = 3 if noise < 50 else 5 if noise < 150 else 8
-    image = denoise_image(image, strength=strength)
+    image = denoise_image(image, strength=params["denoise_strength"])
     yield ("1_denoise", image.copy())
 
     # 2. Upscale
@@ -131,21 +53,38 @@ def process_pipeline_stream(image):
     yield ("2_upscale", image.copy())
 
     # 3. Adaptive CLAHE
-    clip = 2.5 if brightness < 80 else 1.8 if brightness < 150 else 1.2
-    image = apply_clahe_hsv(image, clip_limit=clip, tile_size=config.CLAHE_TILE_SIZE)
+    image = apply_clahe_hsv(
+        image,
+        clip_limit=params["clahe_clip"],
+        tile_size=config.CLAHE_TILE_SIZE,
+    )
     yield ("3_clahe", image.copy())
 
     # 4. Adaptive Color
-    sat = 1.2 if brightness < 80 else 1.05 if brightness > 180 else 1.1
-    image = boost_saturation(image, scale=sat)
-    image = adjust_brightness_contrast(image, brightness=config.BRIGHTNESS, contrast=config.CONTRAST)
+    image = boost_saturation(image, scale=params["saturation"])
+    image = adjust_brightness_contrast(
+        image,
+        brightness=config.BRIGHTNESS,
+        contrast=config.CONTRAST,
+    )
     yield ("4_color", image.copy())
 
     # 5. Sharpen
-    sharpness = analysis["sharpness"]
-    sharp_strength = 2.0 if sharpness < 50 else 1.5 if sharpness < 150 else 1.0
-    image = sharpen_image(image, strength=sharp_strength)
+    image = sharpen_image(image, strength=params["sharpen_strength"])
     yield ("5_sharpen", image.copy())
 
-    # 6. Final Render
+    # 6. Final Master
     yield ("6_final", image.copy())
+
+
+def process_pipeline(image):
+    """
+    Synchronous wrapper around process_pipeline_stream.
+    Returns (final_image, results_dict) with identical output guarantees.
+    """
+    results = {}
+    final_image = None
+    for step_name, step_img in process_pipeline_stream(image):
+        results[step_name] = step_img
+        final_image = step_img
+    return final_image, results

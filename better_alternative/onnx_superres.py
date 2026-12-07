@@ -9,7 +9,7 @@ import numpy as np
 
 _ONNX_SESSION = None
 _MODEL_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "tools", "onnx_models", "realesr-general-x4v3.onnx")
+    os.path.join(os.path.dirname(__file__), "onnx_models", "realesr-general-x4v3.onnx")
 )
 
 

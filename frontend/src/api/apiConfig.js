@@ -5,6 +5,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || (
 );
 
 export const API_ENDPOINTS = {
+  HEALTH: `${API_BASE_URL}/health`,
   PROCESS: `${API_BASE_URL}/process`,
   PROCESS_STREAM: `${API_BASE_URL}/process_stream`,
   ENCODE: `${API_BASE_URL}/encode`,

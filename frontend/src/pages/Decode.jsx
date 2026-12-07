@@ -2,12 +2,11 @@ import { useState } from "react";
 import UploadBox from "../components/UploadBox";
 import Loader from "../components/Loader";
 import DecodeAnimation from "../components/DecodeAnimation";
-import { useTheme } from "../theme/ThemeContext";
-import { API_ENDPOINTS } from "../api/apiConfig";
+import { useTheme } from "../theme/themeContextValue";
+import { decodeStegImage } from "../api/emagineApi";
 
 function Decode() {
   const [file, setFile] = useState(null);
-  const [originalUrl, setOriginalUrl] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [showAnimation, setShowAnimation] = useState(false);
   const [secretMessage, setSecretMessage] = useState(null);
@@ -16,8 +15,10 @@ function Decode() {
   const { theme, isDark } = useTheme();
 
   const handleUpload = (selectedFile, url) => {
+    if (url && url.startsWith("blob:")) {
+      URL.revokeObjectURL(url);
+    }
     setFile(selectedFile);
-    setOriginalUrl(url);
     setSecretMessage(null);
     setApiError(null);
     setError(null);
@@ -32,20 +33,7 @@ function Decode() {
     setSecretMessage(null);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch(API_ENDPOINTS.DECODE, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.detail || errData.message || "Decoding failed");
-      }
-
-      const data = await res.json();
+      const data = await decodeStegImage(file);
       setSecretMessage(data.secret_message);
     } catch (err) {
       setError(err.message);
@@ -57,7 +45,6 @@ function Decode() {
 
   const handleReset = () => {
     setFile(null);
-    setOriginalUrl(null);
     setSecretMessage(null);
     setError(null);
     setApiError(null);

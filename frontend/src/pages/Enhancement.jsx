@@ -1,30 +1,39 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import UploadBox from "../components/UploadBox";
 import ImageSlider from "../components/ImageSlider";
 import Loader from "../components/Loader";
 import ProcessingHistory from "../components/ProcessingHistory";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
+
+const STEP_ORDER = ["1_denoise", "2_upscale", "3_clahe", "4_color", "5_sharpen", "6_final", "5_final"];
 
 function Enhancement({ showPipeline }) {
   const [image, setImage] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
   const [selectedStep, setSelectedStep] = useState(null);
   const { theme, isDark } = useTheme();
 
-  const stepOrder = ["1_denoise", "2_upscale", "3_clahe", "4_color", "5_sharpen", "6_final", "5_final"];
+  useEffect(() => {
+    return () => {
+      if (image && image.startsWith("blob:")) {
+        URL.revokeObjectURL(image);
+      }
+    };
+  }, [image]);
 
   const activeStepKey = useMemo(() => {
     if (!result || !result.steps) return null;
     
     // Explicit step inspection
     if (selectedStep && result.steps[selectedStep]) {
-        return selectedStep;
+      return selectedStep;
     }
     
-    // Default to latest finished state automatically dynamically
-    for (let i = stepOrder.length - 1; i >= 0; i--) {
-      const key = stepOrder[i];
+    // Default to latest finished state
+    for (let i = STEP_ORDER.length - 1; i >= 0; i--) {
+      const key = STEP_ORDER[i];
       if (result.steps[key]) {
         return key;
       }
@@ -36,15 +45,15 @@ function Enhancement({ showPipeline }) {
 
   const displayBefore = useMemo(() => {
     if (!selectedStep) return image;
-    if (selectedStep === "5_final") return image; // override: final always compares to original
+    if (selectedStep === "6_final" || selectedStep === "5_final") return image;
 
-    const index = stepOrder.indexOf(selectedStep);
+    const index = STEP_ORDER.indexOf(selectedStep);
     
     if (index > 0) {
-       const previousKey = stepOrder[index - 1];
-       if (result && result.steps && result.steps[previousKey]) {
-          return result.steps[previousKey];
-       }
+      const previousKey = STEP_ORDER[index - 1];
+      if (result && result.steps && result.steps[previousKey]) {
+        return result.steps[previousKey];
+      }
     }
     return image;
   }, [selectedStep, result, image]);
@@ -52,6 +61,7 @@ function Enhancement({ showPipeline }) {
   const handleReset = () => {
     setImage(null);
     setResult(null);
+    setError(null);
     setSelectedStep(null);
   };
 
@@ -95,11 +105,46 @@ function Enhancement({ showPipeline }) {
           )}
 
           <div style={styles.interactiveArea}>
+          {error && (
+            <div style={{
+              width: "100%",
+              maxWidth: "760px",
+              marginBottom: "20px",
+              padding: "14px 18px",
+              borderRadius: "12px",
+              background: "rgba(239, 68, 68, 0.12)",
+              border: "1px solid rgba(239, 68, 68, 0.35)",
+              color: "#ef4444",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              fontSize: "14px",
+              fontWeight: "500",
+            }}>
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={handleReset}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "inherit",
+                  fontWeight: "700",
+                  cursor: "pointer",
+                  marginLeft: "12px",
+                }}
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
           {!image && (
             <UploadBox
               setImage={setImage}
               setProcessing={setProcessing}
               setResult={setResult}
+              setError={setError}
             />
           )}
 

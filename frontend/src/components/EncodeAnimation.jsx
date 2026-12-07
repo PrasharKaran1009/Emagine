@@ -1,61 +1,63 @@
 import { useState, useEffect } from "react";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
+
+function createInitialGridBits() {
+  return Array.from({ length: 200 }, () => (Math.random() > 0.5 ? 1 : 0));
+}
 
 function EncodeAnimation({ message, isVisible, isFetching, onComplete }) {
+  if (!isVisible) return null;
+  return (
+    <EncodeAnimationModal
+      message={message}
+      isFetching={isFetching}
+      onComplete={onComplete}
+    />
+  );
+}
+
+function EncodeAnimationModal({ message, isFetching, onComplete }) {
   const { theme, isDark } = useTheme();
   const [convertedChars, setConvertedChars] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [gridBits, setGridBits] = useState(
-    Array(200).fill(0).map(() => (Math.random() > 0.5 ? 1 : 0))
-  );
+  const [gridBits, setGridBits] = useState(createInitialGridBits);
   const [flashingCells, setFlashingCells] = useState([]);
 
   // Grid background fast-flicker
   useEffect(() => {
-    if (!isVisible) return;
     const interval = setInterval(() => {
-      setGridBits(prev => prev.map(() => (Math.random() > 0.5 ? 1 : 0)));
+      setGridBits((prev) => prev.map(() => (Math.random() > 0.5 ? 1 : 0)));
     }, 120);
     return () => clearInterval(interval);
-  }, [isVisible]);
+  }, []);
 
   // Progressive String to Binary typing
   useEffect(() => {
-    if (!isVisible) return;
     if (currentIndex < message.length) {
       const timer = setTimeout(() => {
         const char = message[currentIndex];
         const bin = char.charCodeAt(0).toString(2).padStart(8, "0");
-        setConvertedChars(prev => [...prev, { char, bin }]);
+        setConvertedChars((prev) => [...prev, { char, bin }]);
 
-        // Send a burst of flashes to the grid matrix simulating injection
         const flashes = [];
         for (let i = 0; i < 8; i++) flashes.push(Math.floor(Math.random() * 200));
         setFlashingCells(flashes);
 
-        setCurrentIndex(prev => prev + 1);
+        setCurrentIndex((prev) => prev + 1);
       }, 80);
       return () => clearTimeout(timer);
     }
-  }, [isVisible, currentIndex, message]);
+  }, [currentIndex, message]);
 
-  // Completion detector: Type finished AND backend fetch is closed
+  // Completion detector: typing finished AND backend fetch completed
   useEffect(() => {
-    if (!isVisible) {
-      setConvertedChars([]);
-      setCurrentIndex(0);
-      return;
-    }
-
     if (currentIndex >= message.length && !isFetching) {
       const t = setTimeout(() => {
         onComplete();
-      }, 500); // Small visual wait post-fetch before snapping out
+      }, 500);
       return () => clearTimeout(t);
     }
-  }, [currentIndex, message.length, isFetching, isVisible, onComplete]);
-
-  if (!isVisible) return null;
+  }, [currentIndex, message.length, isFetching, onComplete]);
 
   const progressPct = message.length > 0 ? (currentIndex / message.length) * 100 : 0;
 

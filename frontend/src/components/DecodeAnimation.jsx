@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
 
 function DecodeAnimation({ isVisible, isFetching, decodedMessage, apiError, onClose }) {
   const { theme, isDark } = useTheme();

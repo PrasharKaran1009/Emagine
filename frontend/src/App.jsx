@@ -5,7 +5,7 @@ import Sidebar from "./components/Sidebar";
 import Enhancement from "./pages/Enhancement";
 import Encode from "./pages/Encode";
 import Decode from "./pages/Decode";
-import { useTheme } from "./theme/ThemeContext";
+import { useTheme } from "./theme/themeContextValue";
 
 function App() {
   const { theme } = useTheme();

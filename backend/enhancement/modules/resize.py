@@ -1,21 +1,22 @@
-import cv2
+import importlib.util
+import logging
 import os
 import subprocess
 import tempfile
-import concurrent.futures
-import numpy as np
+import cv2
 from enhancement.utils import config
+
+logger = logging.getLogger("emagine.resize")
 
 
 def dip_mathematical_superres(image, scale=2):
     """
-    SUPER-LIGHT PURE DIP MATHEMATICAL SUPER-RESOLUTION.
-    Zero heavy models, zero ONNX runtime, zero subprocesses.
-    Executes in < 15ms with < 5MB RAM. 100% crash-proof in cloud links.
-    
+    Super-light pure DIP mathematical super-resolution.
+    Zero neural weights, zero ONNX runtime, zero subprocesses.
+
     Algorithm:
-    1. Anti-Aliased Lanczos-4 Sinc Interpolation (sharp high-order geometric scaling).
-    2. High-Frequency Laplacian Edge Reconstruction (unsharp mathematical high-boost).
+    1. Anti-aliased Lanczos-4 sinc interpolation.
+    2. Gaussian unsharp high-boost edge reconstruction.
     """
     if image is None:
         return None
@@ -23,35 +24,25 @@ def dip_mathematical_superres(image, scale=2):
     new_width = int(width * scale)
     new_height = int(height * scale)
 
-    # 1. Lanczos-4 high-order sinc interpolation
     upscaled = cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_LANCZOS4)
-
-    # 2. Laplacian edge reconstruction boost
     blur = cv2.GaussianBlur(upscaled, (0, 0), sigmaX=1.2, sigmaY=1.2)
-    reconstructed = cv2.addWeighted(upscaled, 1.30, blur, -0.30, 0)
-    return reconstructed
+    return cv2.addWeighted(upscaled, 1.30, blur, -0.30, 0)
 
 
 def resize_image(image, scale=2):
-    """
-    Standard bicubic resize fallback.
-    """
+    """Standard bicubic resize fallback."""
     if image is None:
         return None
     height, width = image.shape[:2]
-    new_width = int(width * scale)
-    new_height = int(height * scale)
     return cv2.resize(
         image,
-        (new_width, new_height),
+        (int(width * scale), int(height * scale)),
         interpolation=cv2.INTER_CUBIC,
     )
 
 
 def cap_input_size(image, max_side=None):
-    """
-    Downscale inputs that exceed max_side to guarantee instant cloud execution.
-    """
+    """Downscale inputs exceeding max_side while preserving aspect ratio."""
     if image is None:
         return image
 
@@ -68,55 +59,56 @@ def cap_input_size(image, max_side=None):
     ratio = max_side / float(longest)
     new_w = max(1, int(round(w * ratio)))
     new_h = max(1, int(round(h * ratio)))
-    print(f"Capping input {w}x{h} -> {new_w}x{new_h} (max_side={max_side})")
+    logger.info("Capping input %dx%d -> %dx%d (max_side=%d)", w, h, new_w, new_h, max_side)
     return cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
 
 
-# ===========================================================================
-# BETTER ALTERNATIVE (Heavy Neural / GPU Engine)
-# Activated when EMAGINE_ENGINE_MODE=better_alternative
-# ===========================================================================
+def _load_better_alternative_onnx():
+    """Dynamically load upscale_with_onnx from better_alternative/onnx_superres.py."""
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    alt_module_path = os.path.join(root_dir, "better_alternative", "onnx_superres.py")
+    if os.path.exists(alt_module_path):
+        spec = importlib.util.spec_from_file_location("emagine_alt_onnx", alt_module_path)
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return getattr(mod, "upscale_with_onnx", None)
+    return None
+
+
 def _upscale_better_alternative(image, scale=2):
-    """
-    Invokes the heavy neural Real-ESRGAN / ONNX / Vulkan engines stored in better_alternative/
-    """
+    """Invoke heavy neural Real-ESRGAN ONNX or Vulkan engines from better_alternative/."""
     # 1. Try ONNX Real-ESRGAN Compact
     try:
-        from better_alternative.onnx_superres import upscale_with_onnx
-        upscaled = upscale_with_onnx(image, scale=scale)
-        if upscaled is not None:
-            return upscaled
-    except Exception:
-        try:
-            from enhancement.modules.onnx_superres import upscale_with_onnx
-            upscaled = upscale_with_onnx(image, scale=scale)
+        upscale_fn = _load_better_alternative_onnx()
+        if upscale_fn is not None:
+            upscaled = upscale_fn(image, scale=scale)
             if upscaled is not None:
                 return upscaled
-        except Exception:
-            pass
+    except Exception as exc:
+        logger.warning("ONNX super-resolution failed: %s", exc)
 
-    # 2. Try Vulkan NCNN binary if present
-    backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    root_dir = os.path.abspath(os.path.join(backend_dir, ".."))
+    # 2. Try Vulkan NCNN binary in better_alternative/realesrgan/
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     exe_name = "realesrgan-ncnn-vulkan.exe" if os.name == "nt" else "realesrgan-ncnn-vulkan"
+    exe_path = os.path.join(root_dir, "better_alternative", "realesrgan", exe_name)
 
-    candidates = [
-        os.path.join(root_dir, "better_alternative", "realesrgan", exe_name),
-        os.path.join(backend_dir, "tools", "realesrgan", exe_name),
-    ]
-    for exe_path in candidates:
-        if os.path.exists(exe_path):
-            try:
-                with tempfile.TemporaryDirectory() as tmp_dir:
-                    in_p = os.path.join(tmp_dir, "in.png")
-                    out_p = os.path.join(tmp_dir, "out.png")
-                    cv2.imwrite(in_p, image)
-                    cmd = [exe_path, "-i", in_p, "-o", out_p, "-s", str(scale), "-n", "realesr-animevideov3", "-t", "256", "-f", "png"]
-                    subprocess.run(cmd, check=True, capture_output=True, timeout=20)
-                    if os.path.exists(out_p):
-                        return cv2.imread(out_p, cv2.IMREAD_COLOR)
-            except Exception:
-                pass
+    if os.path.exists(exe_path):
+        try:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                in_p = os.path.join(tmp_dir, "in.png")
+                out_p = os.path.join(tmp_dir, "out.png")
+                cv2.imwrite(in_p, image)
+                cmd = [
+                    exe_path, "-i", in_p, "-o", out_p,
+                    "-s", str(scale), "-n", "realesr-animevideov3",
+                    "-t", "256", "-f", "png",
+                ]
+                subprocess.run(cmd, check=True, capture_output=True, timeout=20)
+                if os.path.exists(out_p):
+                    return cv2.imread(out_p, cv2.IMREAD_COLOR)
+        except Exception as exc:
+            logger.warning("Vulkan Real-ESRGAN execution failed: %s", exc)
 
     return None
 
@@ -124,23 +116,21 @@ def _upscale_better_alternative(image, scale=2):
 def enhance_resolution(image, scale=2):
     """
     Main Resolution Enhancer.
-    - By default (EMAGINE_ENGINE_MODE="super_light"): Runs instant pure DIP mathematical super-resolution (<15ms, guaranteed link uptime).
-    - If switched to "better_alternative": Runs heavy neural Real-ESRGAN / Vulkan models.
+    - super_light (default): Pure DIP mathematical super-resolution.
+    - better_alternative: Real-ESRGAN ONNX / Vulkan with DIP fallback.
     """
     if image is None:
         return None
 
     engine_mode = getattr(config, "ENGINE_MODE", "super_light")
 
-    # 1. SUPER LIGHT SETUP (Default for cloud free-tiers, Render, Vercel)
     if engine_mode != "better_alternative":
         return dip_mathematical_superres(image, scale=scale)
 
-    # 2. BETTER ALTERNATIVE SETUP (Dedicated Server / VPS / Domain mode)
-    print("[enhance_resolution] Running in 'better_alternative' neural mode")
+    logger.info("Running super-resolution in 'better_alternative' neural mode")
     upscaled = _upscale_better_alternative(image, scale=scale)
     if upscaled is not None:
         return upscaled
 
-    # Graceful fallback to DIP math if models missing
+    logger.warning("Neural super-resolution unavailable; falling back to DIP math")
     return dip_mathematical_superres(image, scale=scale)

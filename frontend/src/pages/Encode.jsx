@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import UploadBox from "../components/UploadBox";
 import Loader from "../components/Loader";
 import ImageSlider from "../components/ImageSlider";
 import EncodeAnimation from "../components/EncodeAnimation";
-import { useTheme } from "../theme/ThemeContext";
-import { API_ENDPOINTS } from "../api/apiConfig";
+import { useTheme } from "../theme/themeContextValue";
+import { encodeStegImage } from "../api/emagineApi";
 
 function Encode() {
   const [file, setFile] = useState(null);
@@ -15,6 +15,14 @@ function Encode() {
   const [resultImage, setResultImage] = useState(null);
   const [error, setError] = useState(null);
   const { theme, isDark } = useTheme();
+
+  useEffect(() => {
+    return () => {
+      if (originalUrl && originalUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(originalUrl);
+      }
+    };
+  }, [originalUrl]);
 
   const handleUpload = (selectedFile, url) => {
     setFile(selectedFile);
@@ -33,21 +41,7 @@ function Encode() {
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("message", message);
-
-      const res = await fetch(API_ENDPOINTS.ENCODE, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.detail || errData.message || "Encoding failed");
-      }
-
-      const data = await res.json();
+      const data = await encodeStegImage(file, message);
       setResultImage(data.image_url);
     } catch (err) {
       setError(err.message);

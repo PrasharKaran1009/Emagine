@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
 
 function Sidebar({ showPipeline, setShowPipeline }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -13,7 +13,6 @@ function Sidebar({ showPipeline, setShowPipeline }) {
       display: "flex",
       alignItems: "center",
       gap: "16px",
-      color: isActive ? theme.colors.text : theme.colors.muted,
       fontWeight: isActive ? "600" : "500",
       textDecoration: "none",
       padding: "12px 14px",

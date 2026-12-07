@@ -1,26 +1,28 @@
 import React, { useState, useEffect } from "react";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
 import API_BASE_URL from "../api/apiConfig";
+import { fetchHealth } from "../api/emagineApi";
 
 function Header() {
   const { theme, isDark } = useTheme();
   const [engineStatus, setEngineStatus] = useState("Engine Active");
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/health`)
-      .then((res) => res.json())
+    const controller = new AbortController();
+    fetchHealth(controller.signal)
       .then((data) => {
-        if (data) {
-          if (data.is_super_light || data.engine_mode === "super_light") {
-            setEngineStatus("Super-Light Setup • Active");
-          } else {
-            setEngineStatus("Neural Engine v2.0 • Active");
-          }
+        if (data.is_super_light || data.engine_mode === "super_light") {
+          setEngineStatus("Super-Light Setup • Active");
+        } else {
+          setEngineStatus("Neural Engine v2.0 • Active");
         }
       })
-      .catch(() => {
-        setEngineStatus("Super-Light Setup • Active");
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setEngineStatus("Super-Light Setup • Ready");
+        }
       });
+    return () => controller.abort();
   }, []);
 
   return (

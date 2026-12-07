@@ -1,6 +1,8 @@
-import { theme } from "../theme/theme";
+import { useTheme } from "../theme/themeContextValue";
 
-function Loader() {
+function Loader({ label = "Processing image..." }) {
+  const { theme } = useTheme();
+
   return (
     <div
       style={{
@@ -11,31 +13,19 @@ function Loader() {
         gap: "12px",
       }}
     >
-      {/* Spinner */}
       <div
         style={{
           width: "40px",
           height: "40px",
-          border: "4px solid rgba(255,255,255,0.1)",
+          border: `4px solid ${theme.colors.border}`,
           borderTop: `4px solid ${theme.colors.primary}`,
           borderRadius: "50%",
           animation: "spin 1s linear infinite",
         }}
       />
-
-      <p style={{ color: "#9ca3af", fontSize: "14px" }}>
-        Enhancing your image...
+      <p style={{ color: theme.colors.muted, fontSize: "14px" }}>
+        {label}
       </p>
-
-      {/* Inline keyframes */}
-      <style>
-        {`
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-        `}
-      </style>
     </div>
   );
 }

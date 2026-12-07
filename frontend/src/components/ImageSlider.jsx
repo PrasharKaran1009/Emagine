@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useTheme } from "../theme/ThemeContext";
+import { useTheme } from "../theme/themeContextValue";
+import { downloadImageFile } from "../api/emagineApi";
 
 function ImageSlider({ before, after, allSteps, activeStepKey, onClose, processing }) {
   const { theme, isDark } = useTheme();
@@ -8,9 +9,14 @@ function ImageSlider({ before, after, allSteps, activeStepKey, onClose, processi
   const [mode, setMode] = useState("split");
   const [toggleView, setToggleView] = useState("after");
   const [sliderPos, setSliderPos] = useState(50); // percentage 0 - 100
-  const [downloadStep, setDownloadStep] = useState(activeStepKey || "6_final");
+  const [selectedDownloadStep, setSelectedDownloadStep] = useState(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  const downloadStep =
+    selectedDownloadStep && allSteps?.[selectedDownloadStep]
+      ? selectedDownloadStep
+      : activeStepKey || "6_final";
 
   // Zoom & Pan state
   const [scale, setScale] = useState(1);
@@ -95,10 +101,6 @@ function ImageSlider({ before, after, allSteps, activeStepKey, onClose, processi
   };
 
   useEffect(() => {
-    if (activeStepKey) setDownloadStep(activeStepKey);
-  }, [activeStepKey]);
-
-  useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
@@ -108,24 +110,19 @@ function ImageSlider({ before, after, allSteps, activeStepKey, onClose, processi
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleDownload = useCallback(() => {
+  const handleDownload = useCallback(async () => {
     const url = (allSteps && downloadStep && allSteps[downloadStep]) ? allSteps[downloadStep] : after;
     const stepName = downloadStep || "enhanced_image";
-
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
+    const isPng = url.toLowerCase().includes(".png") || stepName === "encoded";
+    const ext = isPng ? "png" : "jpg";
+    try {
+      await downloadImageFile(url, `emagine_${stepName}.${ext}`);
+    } catch {
       const link = document.createElement("a");
-      link.download = `emagine_${stepName}.png`;
-      link.href = canvas.toDataURL("image/png");
+      link.href = url;
+      link.download = `emagine_${stepName}.${ext}`;
       link.click();
-    };
-    img.src = url;
+    }
   }, [after, allSteps, downloadStep]);
 
   if (!before || !after) {
@@ -357,7 +354,7 @@ function ImageSlider({ before, after, allSteps, activeStepKey, onClose, processi
                   <div
                     key={stepKey}
                     onClick={() => {
-                      setDownloadStep(stepKey);
+                      setSelectedDownloadStep(stepKey);
                       setIsDropdownOpen(false);
                     }}
                     style={{

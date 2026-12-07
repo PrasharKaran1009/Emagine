@@ -1,10 +1,11 @@
-fastapi
-uvicorn[standard]
-python-multipart
-opencv-contrib-python-headless
-numpy<2.0.0
-Pillow
-aiofiles
-gunicorn
-onnxruntime
-pytest
+# Lean production dependencies for super_light mode (Render 512 MB free-tier safe)
+# For optional neural/GPU mode (better_alternative), also install ../better_alternative/requirements.txt
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+gunicorn>=22.0.0,<25.0.0
+python-multipart>=0.0.9,<1.0.0
+aiofiles>=23.2.1,<26.0.0
+numpy>=1.26.0,<2.0.0
+opencv-python-headless>=4.8.0,<5.0.0
+Pillow>=10.0.0,<12.0.0
+pytest>=8.0.0,<10.0.0

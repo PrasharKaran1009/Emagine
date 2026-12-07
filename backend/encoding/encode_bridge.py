@@ -1,10 +1,14 @@
+import logging
 import os
+import subprocess
+import uuid
 from PIL import Image
 from fastapi import HTTPException
-from .steg_native import encode_steg
 from enhancement.utils import config
+from .steg_native import encode_steg
 
-# Path to the compiled C++ engine (used in better_alternative mode)
+logger = logging.getLogger("emagine.encode_bridge")
+
 STEG_BIN = os.path.join(os.path.dirname(__file__), "steg")
 if os.name == "nt":
     STEG_BIN += ".exe"
@@ -12,27 +16,25 @@ if os.name == "nt":
 
 def encode_message(image_path: str, message: str) -> Image.Image:
     """
-    Encodes secret message into an image.
-    - By default (super_light): Uses in-memory pure Python engine (zero disk I/O, works everywhere).
-    - In better_alternative mode: Dispatches to C++ binary if available.
+    Encode a secret message into an RGB image.
+    - super_light (default): Runs pure in-memory Python/NumPy steganography.
+    - better_alternative: Dispatches to the compiled C++17 binary if available,
+      falling back cleanly to Python on subprocess failure.
     """
     try:
-        img = Image.open(image_path).convert("RGB")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid image format: {e}")
+        with Image.open(image_path) as opened:
+            img = opened.convert("RGB")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image format: {exc}")
 
     engine_mode = getattr(config, "ENGINE_MODE", "super_light")
 
-    # In super-light setup, always run pure in-memory Python steganography
     if engine_mode != "better_alternative" or not os.path.exists(STEG_BIN):
         try:
             return encode_steg(img, message)
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=str(e))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
-    # Better Alternative (C++ SIMD Subprocess)
-    import uuid
-    import subprocess
     tmp_dir = os.path.join(os.path.dirname(__file__), "..", "tmp")
     os.makedirs(tmp_dir, exist_ok=True)
     input_bin = os.path.join(tmp_dir, f"input_{uuid.uuid4().hex}.bin")
@@ -51,18 +53,25 @@ def encode_message(image_path: str, message: str) -> Image.Image:
         )
 
         if result.returncode != 0 or not os.path.exists(output_bin):
+            logger.warning("C++ encode binary returned %s; falling back to Python", result.returncode)
             return encode_steg(img, message)
 
         with open(output_bin, "rb") as f:
             out_bytes = f.read()
 
         return Image.frombytes("RGB", (width, height), out_bytes)
-    except Exception:
-        return encode_steg(img, message)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        logger.warning("C++ encode binary error (%s); falling back to Python", exc)
+        try:
+            return encode_steg(img, message)
+        except ValueError as inner_exc:
+            raise HTTPException(status_code=400, detail=str(inner_exc))
     finally:
-        if os.path.exists(input_bin):
-            try: os.remove(input_bin)
-            except: pass
-        if os.path.exists(output_bin):
-            try: os.remove(output_bin)
-            except: pass
+        for tmp_path in (input_bin, output_bin):
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass

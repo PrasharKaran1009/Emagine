@@ -1,534 +1,343 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2300" width="100%" height="100%" style="background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1660" width="1440" height="1660" role="img" aria-label="Emagine System Architecture Diagram">
   <defs>
     <style>
-      .layer-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
-      .card-title { font-size: 15px; font-weight: 700; }
-      .badge-text { font-size: 11px; font-weight: 700; text-transform: uppercase; }
-      .body-text { font-size: 12px; fill: #334155; line-height: 1.5; }
-      .code-text { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-size: 11px; fill: #0f172a; }
-      .sub-header { font-size: 12px; font-weight: 700; fill: #475569; }
-      .bullet { font-size: 11px; fill: #475569; }
-      .arrow-label { font-size: 11px; font-weight: 600; fill: #64748b; }
+      .bg { fill: #f8fafc; }
+      .outer { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 800; fill: #ffffff; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .layer-hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 800; fill: #ffffff; letter-spacing: 0.4px; }
+      .badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.3px; }
+      .h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 11px; fill: #0f172a; }
+      .flow-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #0369a1; }
+      .card { fill: #ffffff; stroke-width: 1.5; }
     </style>
-    
-    <!-- Drop Shadow Filter -->
-    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.04" />
-      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.02" />
-    </filter>
-    <filter id="glow-shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2563eb" flood-opacity="0.12" />
-    </filter>
-
-    <!-- Marker Arrows -->
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="#0284c7" />
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
     </marker>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
     </marker>
-    <marker id="arrow-orange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
     </marker>
-    <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed" />
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
     </marker>
   </defs>
 
-  <!-- Canvas Outer Container -->
-  <rect x="20" y="20" width="1560" height="2260" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#card-shadow)" />
+  <rect class="bg" x="0" y="0" width="1440" height="1660" />
+  <rect class="outer" x="20" y="20" width="1400" height="1620" rx="16" />
 
-  <!-- ==================== HEADER & TOP BAR ==================== -->
-  <rect x="40" y="40" width="1050" height="90" rx="12" fill="#0f172a" />
-  <text x="70" y="80" font-size="28" font-weight="900" fill="#ffffff" letter-spacing="1">EMAGINE DUAL-ENGINE ARCHITECTURE</text>
-  <text x="70" y="108" font-size="14" font-weight="500" fill="#94a3b8">End-to-End Digital Image Processing, Neural Super-Resolution (Real-ESRGAN/ONNX) &amp; Native C++ Steganography</text>
+  <!-- HEADER -->
+  <rect x="40" y="40" width="930" height="84" rx="12" fill="#0f172a" />
+  <text class="title" x="64" y="76">EMAGINE — VERIFIED SYSTEM ARCHITECTURE</text>
+  <text class="subtitle" x="64" y="102">Client-Server Modular Monolith: React 19 SPA + FastAPI 6-Stage DIP Pipeline + Dual-Layer LSB Steganography</text>
 
-  <!-- LEGEND BOX (TOP RIGHT) -->
-  <g transform="translate(1110, 40)">
-    <rect x="0" y="0" width="450" height="90" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
-    <text x="18" y="22" font-size="12" font-weight="800" fill="#334155" letter-spacing="0.5">ARCHITECTURE LEGEND</text>
-    
-    <!-- Legend Items Row 1 -->
-    <rect x="18" y="34" width="12" height="12" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="36" y="44" font-size="10.5" font-weight="600" fill="#1e40af">Client &amp; Ingestion</text>
+  <!-- LEGEND -->
+  <g transform="translate(990, 40)">
+    <rect x="0" y="0" width="410" height="84" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <text class="h3" x="16" y="22">LEGEND</text>
+    <rect x="16" y="34" width="12" height="12" rx="3" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5" />
+    <text class="txt" x="34" y="44">Frontend SPA</text>
+    <rect x="150" y="34" width="12" height="12" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" />
+    <text class="txt" x="168" y="44">API &amp; Guards</text>
+    <rect x="285" y="34" width="12" height="12" rx="3" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5" />
+    <text class="txt" x="303" y="44">DIP Pipeline</text>
 
-    <rect x="160" y="34" width="12" height="12" rx="3" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/>
-    <text x="178" y="44" font-size="10.5" font-weight="600" fill="#9a3412">Process &amp; Engine</text>
-
-    <rect x="305" y="34" width="12" height="12" rx="3" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
-    <text x="323" y="44" font-size="10.5" font-weight="600" fill="#991b1b">Security &amp; Stego</text>
-
-    <!-- Legend Items Row 2 -->
-    <rect x="18" y="60" width="12" height="12" rx="3" fill="#f3e8ff" stroke="#a855f7" stroke-width="1.5"/>
-    <text x="36" y="70" font-size="10.5" font-weight="600" fill="#6b21a8">Intelligence &amp; Analysis</text>
-
-    <rect x="160" y="60" width="12" height="12" rx="3" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
-    <text x="178" y="70" font-size="10.5" font-weight="600" fill="#166534">Storage &amp; Cache</text>
-
-    <rect x="305" y="60" width="12" height="12" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="323" y="70" font-size="10.5" font-weight="600" fill="#334155">Output &amp; Visuals</text>
+    <rect x="16" y="58" width="12" height="12" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+    <text class="txt" x="34" y="68">Steganography</text>
+    <rect x="150" y="58" width="12" height="12" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+    <text class="txt" x="168" y="68">Ephemeral Disk</text>
+    <rect x="285" y="58" width="12" height="12" rx="3" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+    <text class="txt" x="303" y="68">Optional Archive</text>
   </g>
 
-  <!-- ==================== LAYER 1: CLIENT & INGESTION LAYER ==================== -->
-  <g transform="translate(40, 150)">
-    <!-- Container Box -->
-    <rect x="0" y="0" width="1520" height="230" rx="14" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#0284c7" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">1. CLIENT &amp; INGESTION LAYER (Interactive SPA &amp; Configuration)</text>
+  <!-- LAYER 1: FRONTEND SPA -->
+  <g transform="translate(40, 146)">
+    <rect x="0" y="0" width="1360" height="225" rx="14" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2" />
+    <path d="M 14 0 H 1346 A 14 14 0 0 1 1360 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#0284c7" />
+    <text class="layer-hdr" x="20" y="24">1. FRONTEND SPA (React 19.2 + Vite 8.0 + React Router 7.13 — Vercel or FastAPI Static Mount)</text>
 
-    <!-- Card 1A: React 19 Frontend UI -->
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="460" height="160" rx="10" fill="#ffffff" stroke="#e0f2fe" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="180" height="24" rx="6" fill="#e0f2fe" />
-      <text x="20" y="28" font-size="11" font-weight="700" fill="#0369a1">A. REACT 19 SPA CLIENT</text>
-      
-      <text x="16" y="56" class="sub-header">• UI Architecture:</text>
-      <text x="26" y="74" class="bullet">Vite 6, React 19, Tailwind CSS, Lucide Icons</text>
-      <text x="16" y="96" class="sub-header">• Interactive Modes:</text>
-      <text x="26" y="114" class="bullet">Split-Wipe Slider (Wipe division at cursor position)</text>
-      <text x="26" y="132" class="bullet">A/B Instant Flip Toggle, Side-by-Side Dual View</text>
-      <text x="26" y="150" class="bullet">Deep Zoom Lens (100% – 400% with pan controls)</text>
+    <g transform="translate(18, 50)">
+      <rect class="card" x="0" y="0" width="420" height="158" rx="10" stroke="#bae6fd" />
+      <rect x="12" y="12" width="180" height="22" rx="6" fill="#e0f2fe" />
+      <text class="badge" x="20" y="27" fill="#0369a1">ROUTES &amp; GLOBAL SHELL</text>
+      <text class="txt" x="14" y="54">• <tspan class="mono">/</tspan> — Enhancement.jsx (6-stage progressive view)</text>
+      <text class="txt" x="14" y="74">• <tspan class="mono">/encode</tspan> — Encode.jsx (cover upload + text embed)</text>
+      <text class="txt" x="14" y="94">• <tspan class="mono">/decode</tspan> — Decode.jsx (carrier upload + extract)</text>
+      <text class="txt" x="14" y="114">• Header.jsx: polls <tspan class="mono">GET /health</tspan>, links <tspan class="mono">/docs</tspan></text>
+      <text class="txt" x="14" y="134">• Sidebar.jsx + ThemeContext (Dark / Light state)</text>
     </g>
 
-    <!-- Card 1B: Ingestion & Validation -->
-    <g transform="translate(500, 52)">
-      <rect x="0" y="0" width="480" height="160" rx="10" fill="#ffffff" stroke="#e0f2fe" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="220" height="24" rx="6" fill="#e0f2fe" />
-      <text x="20" y="28" font-size="11" font-weight="700" fill="#0369a1">B. MULTIPART INGESTION GATE</text>
-      
-      <text x="16" y="56" class="sub-header">• Input Channels &amp; Verification:</text>
-      <text x="26" y="74" class="bullet">Drag &amp; Drop Zone or One-Click Sample Benchmark</text>
-      <text x="26" y="92" class="bullet">Format Validation: PNG, JPEG, WebP, BMP, TIFF</text>
-      <text x="26" y="110" class="bullet">Magic Byte MIME Verification (Anti-corruption check)</text>
-      <text x="16" y="132" class="sub-header">• Transport Protocol:</text>
-      <text x="26" y="150" class="bullet">HTTP POST multipart/form-data with streaming progress</text>
+    <g transform="translate(458, 50)">
+      <rect class="card" x="0" y="0" width="444" height="158" rx="10" stroke="#bae6fd" />
+      <rect x="12" y="12" width="205" height="22" rx="6" fill="#e0f2fe" />
+      <text class="badge" x="20" y="27" fill="#0369a1">INTERACTIVE UI COMPONENTS</text>
+      <text class="txt" x="14" y="54">• UploadBox.jsx: drag/drop + canvas sample generator</text>
+      <text class="txt" x="14" y="74">• ImageSlider.jsx: Split-Wipe, A/B Toggle, Side-by-Side</text>
+      <text class="txt" x="14" y="94">• Wheel Zoom (100%–600%) + Pan + Resolution Badge</text>
+      <text class="txt" x="14" y="114">• ProcessingHistory.jsx: 6-stage progress &amp; thumbnails</text>
+      <text class="txt" x="14" y="134">• EncodeAnimation / DecodeAnimation modals</text>
     </g>
 
-    <!-- Card 1C: Pipeline Configuration Selector -->
-    <g transform="translate(1000, 52)">
-      <rect x="0" y="0" width="500" height="160" rx="10" fill="#ffffff" stroke="#e0f2fe" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="220" height="24" rx="6" fill="#e0f2fe" />
-      <text x="20" y="28" font-size="11" font-weight="700" fill="#0369a1">C. EXECUTION PARAMETERS</text>
-      
-      <text x="16" y="56" class="sub-header">• Neural Super-Res Config:</text>
-      <text x="26" y="74" class="bullet">Scale Factor: 2x (75ms) or 4x (180ms)</text>
-      <text x="26" y="92" class="bullet">Backend Route: Real-ESRGAN Compact ONNX / Vulkan</text>
-      <text x="16" y="114" class="sub-header">• Cryptographic &amp; Stego Inputs:</text>
-      <text x="26" y="132" class="bullet">Arbitrary UTF-8 Secret Text Payload (Up to 65,535 bits)</text>
-      <text x="26" y="150" class="bullet">Low-Resource Cloud Mode Toggle (Render / Cloud Run)</text>
+    <g transform="translate(922, 50)">
+      <rect class="card" x="0" y="0" width="420" height="158" rx="10" stroke="#bae6fd" />
+      <rect x="12" y="12" width="210" height="22" rx="6" fill="#e0f2fe" />
+      <text class="badge" x="20" y="27" fill="#0369a1">API CLIENT LAYER (Fetch API)</text>
+      <text class="txt" x="14" y="54">• <tspan class="mono">apiConfig.js</tspan>: <tspan class="mono">VITE_API_URL</tspan> / localhost / Render</text>
+      <text class="txt" x="14" y="74">• <tspan class="mono">emagineApi.js</tspan>: typed HTTP wrappers &amp; error parser</text>
+      <text class="txt" x="14" y="94">• Line-buffered NDJSON <tspan class="mono">ReadableStream</tspan> consumer</text>
+      <text class="txt" x="14" y="114">• Lossless Blob download (preserves stego LSB bits)</text>
+      <text class="txt" x="14" y="134">• Object URL cleanup via <tspan class="mono">URL.revokeObjectURL</tspan></text>
     </g>
   </g>
 
-  <!-- Flow Connector 1 -> 2 -->
-  <line x1="800" y1="380" x2="800" y2="408" stroke="#0284c7" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrow-blue)" />
-  <rect x="700" y="386" width="200" height="20" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
-  <text x="800" y="400" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">HTTP Multipart + NDJSON Stream</text>
+  <!-- ARROW 1 -> 2 -->
+  <line x1="720" y1="371" x2="720" y2="412" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr-blue)" />
+  <rect x="530" y="378" width="380" height="22" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1" />
+  <text class="flow-lbl" x="720" y="393" text-anchor="middle">HTTP multipart/form-data + NDJSON Stream (application/x-ndjson)</text>
 
-  <!-- ==================== LAYER 2: API GATEWAY & SESSION MANAGER ==================== -->
-  <g transform="translate(40, 415)">
-    <rect x="0" y="0" width="1520" height="190" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#334155" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">2. API GATEWAY &amp; SESSION ISOLATION MANAGER</text>
+  <!-- LAYER 2: FASTAPI BACKEND GATEWAY -->
+  <g transform="translate(40, 418)">
+    <rect x="0" y="0" width="1360" height="210" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+    <path d="M 14 0 H 1346 A 14 14 0 0 1 1360 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#334155" />
+    <text class="layer-hdr" x="20" y="24">2. BACKEND API GATEWAY (FastAPI 0.128 + Gunicorn/Uvicorn — Python 3.11 on Render / Local)</text>
 
-    <!-- Card 2A: FastAPI Async Gateway -->
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="460" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="200" height="22" rx="6" fill="#f1f5f9" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#1e293b">A. ASYNC ROUTER &amp; DOCS</text>
-      <text x="16" y="54" class="bullet">• Non-blocking FastAPI core on Uvicorn ASGI</text>
-      <text x="16" y="72" class="bullet">• Thread-pool offloading via <tspan class="code-text">asyncio.to_thread</tspan></text>
-      <text x="16" y="90" class="bullet">• Interactive OpenAPI 3.1 Swagger UI (<tspan class="code-text">/docs</tspan>)</text>
-      <text x="16" y="108" class="bullet">• Unified static mount serving built SPA at root <tspan class="code-text">/</tspan></text>
+    <g transform="translate(18, 50)">
+      <rect class="card" x="0" y="0" width="440" height="142" rx="10" stroke="#cbd5e1" />
+      <rect x="12" y="12" width="185" height="22" rx="6" fill="#e2e8f0" />
+      <text class="badge" x="20" y="27" fill="#1e293b">HTTP ENDPOINTS (app.py)</text>
+      <text class="txt" x="14" y="54">• <tspan class="mono">GET  /health</tspan> &amp; <tspan class="mono">/api/health</tspan> — engine mode &amp; status</text>
+      <text class="txt" x="14" y="74">• <tspan class="mono">POST /process</tspan> &amp; <tspan class="mono">/process_stream</tspan> — 6-stage enhance</text>
+      <text class="txt" x="14" y="94">• <tspan class="mono">POST /encode</tspan> &amp; <tspan class="mono">POST /decode</tspan> — LSB steganography</text>
+      <text class="txt" x="14" y="114">• <tspan class="mono">GET  /output/{path}</tspan> — path-safe artifact delivery</text>
+      <text class="txt" x="14" y="132">• <tspan class="mono">GET  /</tspan> &amp; <tspan class="mono">/{path}</tspan> — optional built SPA mount</text>
     </g>
 
-    <!-- Card 2B: Ephemeral Session Workspace -->
-    <g transform="translate(500, 52)">
-      <rect x="0" y="0" width="480" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="220" height="22" rx="6" fill="#f1f5f9" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#1e293b">B. EPHEMERAL SESSION SANDBOX</text>
-      <text x="16" y="54" class="bullet">• Cryptographic UUID4 generation: <tspan class="code-text">output/{request_id}/</tspan></text>
-      <text x="16" y="72" class="bullet">• Zero cross-tenant data leaks &amp; no race conditions</text>
-      <text x="16" y="90" class="bullet">• Isolated storage for 5-stage timeline artifacts</text>
-      <text x="16" y="108" class="bullet">• Bit-exact lossless PNG output preservation</text>
+    <g transform="translate(478, 50)">
+      <rect class="card" x="0" y="0" width="424" height="142" rx="10" stroke="#cbd5e1" />
+      <rect x="12" y="12" width="215" height="22" rx="6" fill="#e2e8f0" />
+      <text class="badge" x="20" y="27" fill="#1e293b">SECURITY, VALIDATION &amp; LIFECYCLE</text>
+      <text class="txt" x="14" y="54">• Upload byte cap (<tspan class="mono">EMAGINE_MAX_UPLOAD_MB</tspan>, 15 MB)</text>
+      <text class="txt" x="14" y="74">• <tspan class="mono">os.path.commonpath</tspan> directory traversal guard</text>
+      <text class="txt" x="14" y="94">• Configurable CORS (<tspan class="mono">EMAGINE_CORS_ORIGINS</tspan>)</text>
+      <text class="txt" x="14" y="114">• Thread offloading (<tspan class="mono">asyncio.to_thread</tspan>) + logging</text>
+      <text class="txt" x="14" y="132">• Background TTL cleanup (<tspan class="mono">prune_expired_outputs</tspan>)</text>
     </g>
 
-    <!-- Card 2C: Lifecycle Supervisor & TTL Pruning -->
-    <g transform="translate(1000, 52)">
-      <rect x="0" y="0" width="500" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="220" height="22" rx="6" fill="#f1f5f9" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#1e293b">C. TTL PRUNER &amp; CLOUD GUARD</text>
-      <text x="16" y="54" class="bullet">• Background async scavenger: <tspan class="code-text">prune_expired_outputs()</tspan></text>
-      <text x="16" y="72" class="bullet">• Automatic sweep of session dirs older than 3600 seconds</text>
-      <text x="16" y="90" class="bullet">• Low-Resource Mode detector (<tspan class="code-text">LOW_RESOURCE_MODE=1</tspan>)</text>
-      <text x="16" y="108" class="bullet">• 10s execution deadline watchdog prevents thread starvation</text>
-    </g>
-  </g>
-
-  <!-- Flow Connector 2 -> 3 -->
-  <line x1="800" y1="605" x2="800" y2="633" stroke="#64748b" stroke-width="3" marker-end="url(#arrow-slate)" />
-
-  <!-- ==================== LAYER 3: IMAGE INTELLIGENCE ANALYZER ==================== -->
-  <g transform="translate(40, 640)">
-    <rect x="0" y="0" width="1520" height="180" rx="14" fill="#faf5ff" stroke="#e9d5ff" stroke-width="2" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#7c3aed" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">3. IMAGE INTELLIGENCE ANALYZER (Adaptive Statistical Profiler)</text>
-
-    <!-- Card 3A: Noise Estimator -->
-    <g transform="translate(20, 50)">
-      <rect x="0" y="0" width="460" height="115" rx="10" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="10" width="210" height="22" rx="6" fill="#f3e8ff" />
-      <text x="20" y="25" font-size="11" font-weight="700" fill="#6b21a8">A. NOISE VARIANCE ESTIMATOR</text>
-      <text x="16" y="52" class="code-text">σ² = Var(I - G_σ * I)</text>
-      <text x="16" y="72" class="bullet">• Computes high-frequency Gaussian residue variance</text>
-      <text x="16" y="90" class="bullet">• Auto-scales Non-Local Means filter strength: h ∈ [3.0, 15.0]</text>
-      <text x="16" y="106" class="bullet">• Prevents over-smoothing on clean inputs</text>
-    </g>
-
-    <!-- Card 3B: Luminance & Contrast Profiler -->
-    <g transform="translate(500, 50)">
-      <rect x="0" y="0" width="480" height="115" rx="10" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="10" width="220" height="22" rx="6" fill="#f3e8ff" />
-      <text x="20" y="25" font-size="11" font-weight="700" fill="#6b21a8">B. LUMINANCE &amp; DYNAMIC RANGE</text>
-      <text x="16" y="52" class="code-text">Luma = 0.299R + 0.587G + 0.114B ∈ [0, 255]</text>
-      <text x="16" y="72" class="bullet">• Measures mean brightness and histogram cumulative distribution</text>
-      <text x="16" y="90" class="bullet">• Dynamically adapts CLAHE clip limit (2.0 - 4.0)</text>
-      <text x="16" y="106" class="bullet">• Detects underexposed / flat lighting conditions</text>
-    </g>
-
-    <!-- Card 3C: Laplacian Sharpness Profiler -->
-    <g transform="translate(1000, 50)">
-      <rect x="0" y="0" width="500" height="115" rx="10" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="10" width="220" height="22" rx="6" fill="#f3e8ff" />
-      <text x="20" y="25" font-size="11" font-weight="700" fill="#6b21a8">C. LAPLACIAN SHARPNESS PROFILER</text>
-      <text x="16" y="52" class="code-text">Sharpness = Var(∇² I)</text>
-      <text x="16" y="72" class="bullet">• Evaluates structural edges via 2nd-order differential operator</text>
-      <text x="16" y="90" class="bullet">• Sets Unsharp Masking gain factor inversely to sharpness</text>
-      <text x="16" y="106" class="bullet">• Eliminates ringing, halos, and edge fringing artifacts</text>
+    <g transform="translate(922, 50)">
+      <rect class="card" x="0" y="0" width="420" height="142" rx="10" stroke="#cbd5e1" />
+      <rect x="12" y="12" width="215" height="22" rx="6" fill="#e2e8f0" />
+      <text class="badge" x="20" y="27" fill="#1e293b">ENGINE CONFIGURATION (config.py)</text>
+      <text class="txt" x="14" y="54">• <tspan class="mono">EMAGINE_ENGINE_MODE</tspan>: <tspan class="mono">super_light</tspan> (default)</text>
+      <text class="txt" x="14" y="74">  or <tspan class="mono">better_alternative</tspan> (dedicated VPS / GPU)</text>
+      <text class="txt" x="14" y="94">• <tspan class="mono">EMAGINE_MAX_INPUT_SIDE=1000</tspan> (res cap)</text>
+      <text class="txt" x="14" y="114">• <tspan class="mono">EMAGINE_UPSCALE_FACTOR=2</tspan> (2x default)</text>
+      <text class="txt" x="14" y="132">• <tspan class="mono">WEB_CONCURRENCY</tspan> in <tspan class="mono">gunicorn.conf.py</tspan></text>
     </g>
   </g>
 
-  <!-- Flow Connector 3 -> 4 & 5 -->
-  <line x1="800" y1="820" x2="800" y2="848" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrow-purple)" />
-  <rect x="680" y="826" width="240" height="20" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
-  <text x="800" y="840" text-anchor="middle" font-size="10" font-weight="700" fill="#6b21a8">Statistical Feedback Vector (σ², Luma, ∇²)</text>
+  <!-- SPLIT ARROWS 2 -> 3A (DIP) & 2 -> 3B (STEGO) -->
+  <line x1="450" y1="628" x2="450" y2="668" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arr-orange)" />
+  <line x1="1030" y1="628" x2="1030" y2="668" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)" />
 
-  <!-- ==================== LAYER 4: NEURAL SUPER-RESOLUTION ENGINE ==================== -->
-  <g transform="translate(40, 855)">
-    <rect x="0" y="0" width="1520" height="240" rx="14" fill="#fff7ed" stroke="#fed7aa" stroke-width="2" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#ea580c" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">4. NEURAL SUPER-RESOLUTION ENGINE (Heterogeneous Cross-Platform Dispatch)</text>
+  <!-- LAYER 3A: 6-STAGE DIP PIPELINE -->
+  <g transform="translate(40, 675)">
+    <rect x="0" y="0" width="1360" height="310" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2" />
+    <path d="M 14 0 H 1346 A 14 14 0 0 1 1360 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#ea580c" />
+    <text class="layer-hdr" x="20" y="24">3. IMAGE ENHANCEMENT PIPELINE (backend/enhancement/pipeline.py — OpenCV 4.11 + NumPy 1.26)</text>
 
-    <!-- Sub-engine 4A: ONNX Runtime Engine -->
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="350" height="170" rx="10" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="180" height="22" rx="6" fill="#ffedd5" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#c2410c">A. ONNX RUNTIME (DEFAULT)</text>
-      <text x="16" y="54" class="sub-header">Real-ESRGAN Compact:</text>
-      <text x="16" y="72" class="code-text">realesr-general-x4v3.onnx</text>
-      <text x="16" y="92" class="bullet">• Execution latency: ~75ms per tile on CPU</text>
-      <text x="16" y="110" class="bullet">• Tiled inference: 256×256 with 10px overlap</text>
-      <text x="16" y="128" class="bullet">• Cosine blending prevents boundary seams</text>
-      <text x="16" y="146" class="bullet">• Anti-aliased downsample for 2x/3x factors</text>
+    <!-- Analyzer Banner -->
+    <rect class="card" x="18" y="48" width="1324" height="54" rx="8" stroke="#fed7aa" />
+    <rect x="28" y="60" width="168" height="28" rx="6" fill="#ffedd5" />
+    <text class="badge" x="38" y="78" fill="#c2410c">0. PRE-ANALYSIS</text>
+    <text class="txt" x="210" y="71"><tspan class="mono">cap_input_size(max=1000px)</tspan> → <tspan class="mono">analyzer.py</tspan>: Brightness = <tspan class="mono">mean(gray)</tspan>  |  Sharpness = <tspan class="mono">var(Laplacian)</tspan>  |  Noise = <tspan class="mono">mean((gray - medianBlur3)^2)</tspan></text>
+    <text class="txt" x="210" y="90">Dynamically selects denoise strength (3 / 5 / 8), CLAHE clip (2.5 / 1.8 / 1.2), saturation (1.2 / 1.1 / 1.05), and sharpen strength (2.0 / 1.5 / 1.0).</text>
+
+    <!-- 5 Processing Cards + Final -->
+    <g transform="translate(18, 118)">
+      <rect class="card" x="0" y="0" width="206" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="118" height="22" rx="5" fill="#ea580c" />
+      <text class="badge" x="18" y="25" fill="#ffffff">1. DENOISE</text>
+      <text class="h3" x="12" y="52">smoothing.py</text>
+      <text class="txt" x="12" y="72">• super_light:</text>
+      <text class="txt" x="18" y="88">Bilateral filter (d=5)</text>
+      <text class="txt" x="12" y="108">• better_alternative:</text>
+      <text class="txt" x="18" y="124">fastNlMeansColored</text>
+      <rect x="10" y="140" width="186" height="22" rx="4" fill="#fff7ed" stroke="#fed7aa" />
+      <text class="mono" x="103" y="155" text-anchor="middle">1_denoise.jpg</text>
     </g>
+    <line x1="226" y1="205" x2="240" y2="205" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
 
-    <!-- Sub-engine 4B: NCNN Vulkan Engine -->
-    <g transform="translate(390, 52)">
-      <rect x="0" y="0" width="350" height="170" rx="10" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="180" height="22" rx="6" fill="#ffedd5" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#c2410c">B. VULKAN GPU ACCELERATION</text>
-      <text x="16" y="54" class="sub-header">NCNN Real-ESRGAN Core:</text>
-      <text x="16" y="72" class="code-text">realesrgan-ncnn-vulkan.exe</text>
-      <text x="16" y="92" class="bullet">• Cross-vendor Vulkan GPU dispatch</text>
-      <text x="16" y="110" class="bullet">• Dynamic model routing:</text>
-      <text x="26" y="128" class="bullet">2x: realesr-animevideov3</text>
-      <text x="26" y="146" class="bullet">4x: realesrgan-x4plus (High photorealism)</text>
-      <text x="16" y="164" class="bullet">• Tiling enforced: tile_size=256</text>
+    <g transform="translate(242, 118)">
+      <rect class="card" x="0" y="0" width="216" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="136" height="22" rx="5" fill="#ea580c" />
+      <text class="badge" x="18" y="25" fill="#ffffff">2. SUPER-RES</text>
+      <text class="h3" x="12" y="52">resize.py</text>
+      <text class="txt" x="12" y="72">• super_light:</text>
+      <text class="txt" x="18" y="88">Lanczos-4 + Laplacian</text>
+      <text class="txt" x="12" y="108">• better_alternative:</text>
+      <text class="txt" x="18" y="124">ONNX / Vulkan ESRGAN</text>
+      <rect x="10" y="140" width="196" height="22" rx="4" fill="#fff7ed" stroke="#fed7aa" />
+      <text class="mono" x="108" y="155" text-anchor="middle">2_upscale.jpg</text>
     </g>
+    <line x1="460" y1="205" x2="474" y2="205" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
 
-    <!-- Sub-engine 4C: Cloud Fallback Guard -->
-    <g transform="translate(760, 52)">
-      <rect x="0" y="0" width="360" height="170" rx="10" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="200" height="22" rx="6" fill="#fee2e2" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#b91c1c">C. LOW-RESOURCE GUARD</text>
-      <text x="16" y="54" class="sub-header">Cloud Container Supervisor:</text>
-      <text x="16" y="72" class="code-text">LOW_RESOURCE_MODE &amp; 10s Watchdog</text>
-      <text x="16" y="92" class="bullet">• Prevents OOM kills on 512MB RAM tier</text>
-      <text x="16" y="110" class="bullet">• 10-second subprocess execution timeout</text>
-      <text x="16" y="128" class="bullet">• Instant non-crashing fallback activation</text>
-      <text x="16" y="146" class="bullet">• Logs structured telemetry for cloud audits</text>
+    <g transform="translate(476, 118)">
+      <rect class="card" x="0" y="0" width="206" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="118" height="22" rx="5" fill="#ea580c" />
+      <text class="badge" x="18" y="25" fill="#ffffff">3. CLAHE</text>
+      <text class="h3" x="12" y="52">conversion.py</text>
+      <text class="txt" x="12" y="72">• BGR → HSV convert</text>
+      <text class="txt" x="12" y="90">• CLAHE on V channel</text>
+      <text class="txt" x="12" y="108">• 8×8 tileGridSize</text>
+      <text class="txt" x="12" y="126">• Adaptive clipLimit</text>
+      <rect x="10" y="140" width="186" height="22" rx="4" fill="#fff7ed" stroke="#fed7aa" />
+      <text class="mono" x="103" y="155" text-anchor="middle">3_clahe.jpg</text>
     </g>
+    <line x1="684" y1="205" x2="698" y2="205" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
 
-    <!-- Sub-engine 4D: Deterministic Fallback -->
-    <g transform="translate(1140, 52)">
-      <rect x="0" y="0" width="360" height="170" rx="10" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="200" height="22" rx="6" fill="#f1f5f9" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#334155">D. DETERMINISTIC FALLBACK</text>
-      <text x="16" y="54" class="sub-header">Zero-Dependency Upscaling:</text>
-      <text x="16" y="72" class="code-text">OpenCV ESPCN / Lanczos / Bicubic</text>
-      <text x="16" y="92" class="bullet">• Sub-pixel convolution fast neural upscaling</text>
-      <text x="16" y="110" class="bullet">• Anti-aliased high-order interpolation</text>
-      <text x="16" y="128" class="bullet">• Guaranteed 100% execution uptime</text>
-      <text x="16" y="146" class="bullet">• Execution time: &lt; 20ms</text>
+    <g transform="translate(700, 118)">
+      <rect class="card" x="0" y="0" width="206" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="118" height="22" rx="5" fill="#ea580c" />
+      <text class="badge" x="18" y="25" fill="#ffffff">4. COLOR</text>
+      <text class="h3" x="12" y="52">color_enhance.py</text>
+      <text class="txt" x="12" y="72">• HSV saturation boost</text>
+      <text class="txt" x="12" y="90">• convertScaleAbs:</text>
+      <text class="txt" x="18" y="106">alpha=1.08, beta=5</text>
+      <text class="txt" x="12" y="126">• Clipped uint8 range</text>
+      <rect x="10" y="140" width="186" height="22" rx="4" fill="#fff7ed" stroke="#fed7aa" />
+      <text class="mono" x="103" y="155" text-anchor="middle">4_color.jpg</text>
     </g>
-  </g>
+    <line x1="908" y1="205" x2="922" y2="205" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
 
-  <!-- Flow Connector 4 -> 5 -->
-  <line x1="800" y1="1095" x2="800" y2="1123" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow-orange)" />
-
-  <!-- ==================== LAYER 5: DIGITAL IMAGE PROCESSING (DIP) PIPELINE ==================== -->
-  <g transform="translate(40, 1130)">
-    <rect x="0" y="0" width="1520" height="250" rx="14" fill="#ffffff" stroke="#fed7aa" stroke-width="2" filter="url(#card-shadow)" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#c2410c" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">5. SEQUENTIAL DIGITAL IMAGE PROCESSING (DIP) ENHANCEMENT PIPELINE</text>
-
-    <!-- Step 1: Denoise -->
-    <g transform="translate(20, 55)">
-      <rect x="0" y="0" width="280" height="175" rx="8" fill="#fff7ed" stroke="#ffedd5" stroke-width="1.5" />
-      <rect x="10" y="10" width="130" height="22" rx="4" fill="#ea580c" />
-      <text x="18" y="25" font-size="11" font-weight="700" fill="#ffffff">STAGE 1: DENOISE</text>
-      <text x="12" y="50" class="sub-header">Adaptive Non-Local Means:</text>
-      <text x="12" y="70" class="bullet">• Weighted neighborhood similarity</text>
-      <text x="12" y="88" class="bullet">• Dynamically tuned to noise σ²</text>
-      <text x="12" y="106" class="bullet">• Fast Gaussian Bilateral fallback</text>
-      <text x="12" y="124" class="bullet">• Preserves micro-texture edges</text>
-      <rect x="10" y="140" width="260" height="24" rx="4" fill="#ffffff" stroke="#fed7aa"/>
-      <text x="140" y="156" text-anchor="middle" class="code-text">Artifact: step_1.png</text>
+    <g transform="translate(924, 118)">
+      <rect class="card" x="0" y="0" width="206" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="118" height="22" rx="5" fill="#ea580c" />
+      <text class="badge" x="18" y="25" fill="#ffffff">5. SHARPEN</text>
+      <text class="h3" x="12" y="52">sharpening.py</text>
+      <text class="txt" x="12" y="72">• GaussianBlur σ=1.0</text>
+      <text class="txt" x="12" y="90">• Unsharp mask:</text>
+      <text class="mono" x="12" y="108">(1+s)·I - s·Blur</text>
+      <text class="txt" x="12" y="126">• Adaptive strength s</text>
+      <rect x="10" y="140" width="186" height="22" rx="4" fill="#fff7ed" stroke="#fed7aa" />
+      <text class="mono" x="103" y="155" text-anchor="middle">5_sharpen.jpg</text>
     </g>
+    <line x1="1132" y1="205" x2="1146" y2="205" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
 
-    <!-- Arrow Step 1 -> Step 2 -->
-    <line x1="305" y1="142" x2="320" y2="142" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)" />
-
-    <!-- Step 2: Super-Res -->
-    <g transform="translate(325, 55)">
-      <rect x="0" y="0" width="280" height="175" rx="8" fill="#fff7ed" stroke="#ffedd5" stroke-width="1.5" />
-      <rect x="10" y="10" width="150" height="22" rx="4" fill="#ea580c" />
-      <text x="18" y="25" font-size="11" font-weight="700" fill="#ffffff">STAGE 2: SUPER-RES</text>
-      <text x="12" y="50" class="sub-header">Neural Detail Synthesis:</text>
-      <text x="12" y="70" class="bullet">• Dispatches to Engine 4</text>
-      <text x="12" y="88" class="bullet">• Deep residual dense network</text>
-      <text x="12" y="106" class="bullet">• Reconstructs high-freq details</text>
-      <text x="12" y="124" class="bullet">• Low-resource auto-fallback</text>
-      <rect x="10" y="140" width="260" height="24" rx="4" fill="#ffffff" stroke="#fed7aa"/>
-      <text x="140" y="156" text-anchor="middle" class="code-text">Artifact: step_2.png</text>
-    </g>
-
-    <!-- Arrow Step 2 -> Step 3 -->
-    <line x1="610" y1="142" x2="625" y2="142" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)" />
-
-    <!-- Step 3: Contrast & Tone -->
-    <g transform="translate(630, 55)">
-      <rect x="0" y="0" width="280" height="175" rx="8" fill="#fff7ed" stroke="#ffedd5" stroke-width="1.5" />
-      <rect x="10" y="10" width="160" height="22" rx="4" fill="#ea580c" />
-      <text x="18" y="25" font-size="11" font-weight="700" fill="#ffffff">STAGE 3: CONTRAST/TONE</text>
-      <text x="12" y="50" class="sub-header">Adaptive CLAHE:</text>
-      <text x="12" y="70" class="bullet">• Contrast-Limited Adaptive Equalization</text>
-      <text x="12" y="88" class="bullet">• Operates on LAB L / HSV V channel</text>
-      <text x="12" y="106" class="bullet">• 8×8 contextual grid tiles</text>
-      <text x="12" y="124" class="bullet">• Prevents shadow clipping</text>
-      <rect x="10" y="140" width="260" height="24" rx="4" fill="#ffffff" stroke="#fed7aa"/>
-      <text x="140" y="156" text-anchor="middle" class="code-text">Artifact: step_3.png</text>
-    </g>
-
-    <!-- Arrow Step 3 -> Step 4 -->
-    <line x1="915" y1="142" x2="930" y2="142" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)" />
-
-    <!-- Step 4: Chrominance Balancing -->
-    <g transform="translate(935, 55)">
-      <rect x="0" y="0" width="270" height="175" rx="8" fill="#fff7ed" stroke="#ffedd5" stroke-width="1.5" />
-      <rect x="10" y="10" width="160" height="22" rx="4" fill="#ea580c" />
-      <text x="18" y="25" font-size="11" font-weight="700" fill="#ffffff">STAGE 4: CHROMINANCE</text>
-      <text x="12" y="50" class="sub-header">Color &amp; Vibrancy Tuning:</text>
-      <text x="12" y="70" class="bullet">• HSV Saturation non-linear boost</text>
-      <text x="12" y="88" class="bullet">• White point chromatic balancing</text>
-      <text x="12" y="106" class="bullet">• Eliminates muddy gray casts</text>
-      <text x="12" y="124" class="bullet">• Preserves natural skin tones</text>
-      <rect x="10" y="140" width="250" height="24" rx="4" fill="#ffffff" stroke="#fed7aa"/>
-      <text x="135" y="156" text-anchor="middle" class="code-text">Artifact: step_4.png</text>
-    </g>
-
-    <!-- Arrow Step 4 -> Step 5 -->
-    <line x1="1210" y1="142" x2="1225" y2="142" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)" />
-
-    <!-- Step 5: Unsharp Masking -->
-    <g transform="translate(1230, 55)">
-      <rect x="0" y="0" width="270" height="175" rx="8" fill="#fff7ed" stroke="#ffedd5" stroke-width="1.5" />
-      <rect x="10" y="10" width="150" height="22" rx="4" fill="#ea580c" />
-      <text x="18" y="25" font-size="11" font-weight="700" fill="#ffffff">STAGE 5: SHARPENING</text>
-      <text x="12" y="50" class="sub-header">Dynamic Unsharp Mask:</text>
-      <text x="12" y="70" class="bullet">• High-pass edge boost filter</text>
-      <text x="12" y="88" class="code-text">I_sharp = (1+α)I - α(G*I)</text>
-      <text x="12" y="106" class="bullet">• Gain α tuned to ∇² profiler</text>
-      <text x="12" y="124" class="bullet">• Crisp textual &amp; edge clarity</text>
-      <rect x="10" y="140" width="250" height="24" rx="4" fill="#ffffff" stroke="#fed7aa"/>
-      <text x="135" y="156" text-anchor="middle" class="code-text">Artifact: step_5.png</text>
+    <g transform="translate(1148, 118)">
+      <rect class="card" x="0" y="0" width="194" height="174" rx="8" stroke="#fdba74" />
+      <rect x="10" y="10" width="118" height="22" rx="5" fill="#16a34a" />
+      <text class="badge" x="18" y="25" fill="#ffffff">6. FINAL</text>
+      <text class="h3" x="12" y="52">pipeline.py</text>
+      <text class="txt" x="12" y="72">• Emits final master</text>
+      <text class="txt" x="12" y="90">• Saved as 6_final.jpg</text>
+      <text class="txt" x="12" y="108">  (&amp; result.jpg in sync)</text>
+      <text class="txt" x="12" y="126">• Compared vs original</text>
+      <rect x="10" y="140" width="174" height="22" rx="4" fill="#f0fdf4" stroke="#86efac" />
+      <text class="mono" x="97" y="155" text-anchor="middle">6_final.jpg</text>
     </g>
   </g>
 
-  <!-- Split Connectors 5 -> 6 (Stego) & 5 -> 7 (Storage) -->
-  <line x1="450" y1="1380" x2="450" y2="1420" stroke="#ea580c" stroke-width="2.5" />
-  <line x1="450" y1="1420" x2="780" y2="1420" stroke="#ea580c" stroke-width="2.5" />
-  <line x1="780" y1="1420" x2="780" y2="1445" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow-slate)" />
+  <!-- LAYER 4: STEGANOGRAPHY ENGINE -->
+  <g transform="translate(40, 1005)">
+    <rect x="0" y="0" width="1360" height="260" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="2" />
+    <path d="M 14 0 H 1346 A 14 14 0 0 1 1360 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#dc2626" />
+    <text class="layer-hdr" x="20" y="24">4. DUAL-LAYER LSB STEGANOGRAPHY SUBSYSTEM (backend/encoding/ &amp; backend/decoding/)</text>
 
-  <!-- ==================== LAYER 6: HIGH-PERFORMANCE STEGANOGRAPHY ENGINE ==================== -->
-  <g transform="translate(40, 1450)">
-    <rect x="0" y="0" width="1520" height="280" rx="14" fill="#fef2f2" stroke="#fecaca" stroke-width="2" />
-    <rect x="0" y="0" width="1520" height="38" rx="14" fill="#dc2626" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">6. HIGH-PERFORMANCE DUAL-LAYER STEGANOGRAPHY ENGINE (C++17 &amp; Native Bridge)</text>
-
-    <!-- Sub-card 6A: Interleaved Byte Marshaller -->
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="350" height="210" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="220" height="22" rx="6" fill="#fee2e2" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#991b1b">A. INTERLEAVED RGB MEMORY</text>
-      <text x="16" y="54" class="code-text">Total Channels = W × H × 3</text>
-      <text x="16" y="74" class="bullet">• Uncompressed flat 24-bit raw array</text>
-      <text x="16" y="92" class="bullet">• Sequential pixel channel layout:</text>
-      <text x="26" y="110" class="bullet">k = (p_y × W + p_x) × 3 + c</text>
-      <text x="26" y="128" class="bullet">c = 0 (R), 1 (G), 2 (B)</text>
-      <text x="16" y="148" class="bullet">• Direct binary stream pipeline</text>
-      <text x="16" y="166" class="bullet">• Zero JPEG re-compression corruption</text>
-      <text x="16" y="184" class="bullet">• Memory mapping eliminates extra copy</text>
+    <g transform="translate(18, 50)">
+      <rect class="card" x="0" y="0" width="380" height="192" rx="10" stroke="#fecaca" />
+      <rect x="12" y="12" width="190" height="22" rx="6" fill="#fee2e2" />
+      <text class="badge" x="20" y="27" fill="#991b1b">DISPATCH BRIDGES</text>
+      <text class="txt" x="14" y="54">• <tspan class="mono">encoding/encode_bridge.py</tspan></text>
+      <text class="txt" x="14" y="72">• <tspan class="mono">decoding/decode_bridge.py</tspan></text>
+      <text class="txt" x="14" y="94">• <tspan class="mono">super_light</tspan>: runs in-memory Python</text>
+      <text class="txt" x="22" y="110">(<tspan class="mono">steg_native.py</tspan>, zero subprocess I/O)</text>
+      <text class="txt" x="14" y="132">• <tspan class="mono">better_alternative</tspan>: runs compiled C++17</text>
+      <text class="txt" x="22" y="148"><tspan class="mono">steg</tspan> binary (20s timeout) with auto-fallback</text>
+      <text class="txt" x="14" y="170">• Output strictly saved as lossless PNG</text>
     </g>
 
-    <!-- Sub-card 6B: Bit-Plane Architecture -->
-    <g transform="translate(390, 52)">
-      <rect x="0" y="0" width="540" height="210" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5" filter="url(#card-shadow)" />
+    <g transform="translate(418, 50)">
+      <rect class="card" x="0" y="0" width="544" height="192" rx="10" stroke="#fecaca" />
       <rect x="12" y="12" width="240" height="22" rx="6" fill="#fee2e2" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#991b1b">B. DUAL-LAYER BIT-PLANE PROTOCOL</text>
-      
-      <!-- Visual Memory Map Table -->
-      <g transform="translate(16, 46)">
-        <rect x="0" y="0" width="508" height="52" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-        <line x1="80" y1="0" x2="80" y2="52" stroke="#cbd5e1"/>
-        <line x1="390" y1="0" x2="390" y2="52" stroke="#cbd5e1"/>
-        <line x1="0" y1="26" x2="390" y2="26" stroke="#cbd5e1"/>
+      <text class="badge" x="20" y="27" fill="#991b1b">BIT-PLANE MEMORY PROTOCOL</text>
 
-        <!-- Header labels -->
-        <text x="40" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Ch 0 - 15</text>
-        <text x="235" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Ch 16 ... (Total - 10)</text>
-        <text x="449" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">Trailing 9 Channels</text>
-
-        <text x="40" y="42" text-anchor="middle" font-size="9" font-weight="600" fill="#1e293b">16-bit Len</text>
-        <text x="235" y="42" text-anchor="middle" font-size="9" font-weight="600" fill="#1e293b">Layer 0 (Bit 0) + Layer 1 (Bit 1 Spill)</text>
-        <text x="449" y="42" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">  Emagine</text>
+      <g transform="translate(14, 44)">
+        <rect x="0" y="0" width="516" height="52" rx="6" fill="#f8fafc" stroke="#cbd5e1" />
+        <line x1="100" y1="0" x2="100" y2="52" stroke="#cbd5e1" />
+        <line x1="386" y1="0" x2="386" y2="52" stroke="#cbd5e1" />
+        <line x1="0" y1="26" x2="386" y2="26" stroke="#cbd5e1" />
+        <text class="mono" x="50" y="17" text-anchor="middle">Ch 0..15</text>
+        <text class="mono" x="243" y="17" text-anchor="middle">Ch 16 .. (W×H×3 - 10)</text>
+        <text class="mono" x="451" y="17" text-anchor="middle" fill="#dc2626">Last 9 Ch (rev)</text>
+        <text class="txt" x="50" y="43" text-anchor="middle">16-bit Len</text>
+        <text class="txt" x="243" y="43" text-anchor="middle">Layer 0 (Bit 0) → Spill Layer 1 (Bit 1)</text>
+        <text class="mono" x="451" y="43" text-anchor="middle" fill="#dc2626">\0\0Emagine</text>
       </g>
 
-      <text x="16" y="122" class="bullet">• <tspan font-weight="700">16-bit Header:</tspan> Encodes bit-count N ∈ [1, 65535] (up to 8,191 chars)</text>
-      <text x="16" y="140" class="bullet">• <tspan font-weight="700">Automatic Spillover:</tspan> Overflow wraps from Layer 0 (LSB 0) to Layer 1 (LSB 1)</text>
-      <text x="16" y="158" class="bullet">• <tspan font-weight="700">Capacity Doubling:</tspan> 2 bits per channel = (W × H × 6) bits total payload</text>
-      <text x="16" y="176" class="bullet">• <tspan font-weight="700">Distortion Footprint:</tspan> PSNR &gt; 52 dB (Completely imperceptible to human eye)</text>
-      <text x="16" y="194" class="bullet">• <tspan font-weight="700">Safe Limit:</tspan> Preserves trailing 9 sentinel bytes for watermark validation</text>
+      <text class="txt" x="14" y="118">• Flat interleaved RGB array: <tspan class="mono">total_channels = W × H × 3</tspan></text>
+      <text class="txt" x="14" y="138">• Max header bit-length: <tspan class="mono">65,535 bits</tspan> (~8,191 ASCII bytes)</text>
+      <text class="txt" x="14" y="158">• Capacity: <tspan class="mono">(safe - 16) + safe</tspan> bits across LSB bit 0 &amp; bit 1</text>
+      <text class="txt" x="14" y="178">• Bit-exact interoperability between <tspan class="mono">steg_native.py</tspan> and C++17</text>
     </g>
 
-    <!-- Sub-card 6C: Dual-Engine Stego Execution -->
-    <g transform="translate(950, 52)">
-      <rect x="0" y="0" width="550" height="210" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5" filter="url(#card-shadow)" />
-      <rect x="12" y="12" width="240" height="22" rx="6" fill="#fee2e2" />
-      <text x="20" y="27" font-size="11" font-weight="700" fill="#991b1b">C. C++17 CORE &amp; BIT-EXACT FALLBACK</text>
-      
-      <text x="16" y="54" class="sub-header">• Native C++17 Binary Engine (steg.exe):</text>
-      <text x="26" y="72" class="bullet">Compiled with <tspan class="code-text">g++ -O3 -march=native</tspan> for single-cycle bitwise shifts</text>
-      <text x="26" y="90" class="bullet">Processes a 4K image (24.8M channels) in under 12 milliseconds</text>
-      <text x="26" y="108" class="bullet">Subprocess execution guarded with a 30-second timeout</text>
-
-      <text x="16" y="132" class="sub-header">• Bit-Exact Pure Python Fallback (steg_native.py):</text>
-      <text x="26" y="150" class="bullet">Activated automatically on container platforms without GCC</text>
-      <text x="26" y="168" class="bullet">Bit-for-bit identical layout, bit-plane mapping, and sentinel check</text>
-      <text x="26" y="186" class="bullet">Interoperable cross-decoding: C++ encodes ↔ Python decodes</text>
+    <g transform="translate(982, 50)">
+      <rect class="card" x="0" y="0" width="360" height="192" rx="10" stroke="#fecaca" />
+      <rect x="12" y="12" width="215" height="22" rx="6" fill="#fee2e2" />
+      <text class="badge" x="20" y="27" fill="#991b1b">VALIDATION &amp; ERROR CASES</text>
+      <text class="txt" x="14" y="54">• Rejects images where <tspan class="mono">safe_channels ≤ 16</tspan></text>
+      <text class="txt" x="14" y="76">• Rejects payloads exceeding 2-layer capacity</text>
+      <text class="txt" x="14" y="98">• Rejects payloads exceeding 65,535 bits</text>
+      <text class="txt" x="14" y="120">• Decoder verifies trailing <tspan class="mono">Emagine</tspan> bytes</text>
+      <text class="txt" x="22" y="136">before reading header/payload</text>
+      <text class="txt" x="14" y="158">• Returns HTTP 400 on invalid inputs/carriers</text>
     </g>
   </g>
 
-  <!-- Flow Connector 6 -> 7 & 8 -->
-  <line x1="800" y1="1730" x2="800" y2="1758" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-slate)" />
+  <!-- ARROWS TO STORAGE & OPTIONAL ARCHIVE -->
+  <line x1="380" y1="1265" x2="380" y2="1302" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-green)" />
+  <line x1="1060" y1="1265" x2="1060" y2="1302" stroke="#475569" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-slate)" />
 
-  <!-- ==================== LAYER 7: STORAGE, CACHE & DELIVERY ==================== -->
-  <g transform="translate(40, 1765)">
-    <rect x="0" y="0" width="740" height="230" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2" />
-    <rect x="0" y="0" width="740" height="38" rx="14" fill="#16a34a" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">7. LOSSLESS STORAGE &amp; CACHE TIER</text>
+  <!-- LAYER 5: STORAGE & OPTIONAL ARCHIVE -->
+  <g transform="translate(40, 1308)">
+    <rect x="0" y="0" width="665" height="200" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2" />
+    <path d="M 14 0 H 651 A 14 14 0 0 1 665 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#16a34a" />
+    <text class="layer-hdr" x="20" y="24">5A. EPHEMERAL LOCAL STORAGE (backend/output/)</text>
 
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="700" height="160" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" filter="url(#card-shadow)" />
-      <text x="16" y="30" class="sub-header">• Pure Lossless PNG Enforcement:</text>
-      <text x="26" y="48" class="bullet">All outputs saved as lossless PNG to protect LSB payloads from DCT quantization</text>
-      <text x="26" y="66" class="bullet">Compression Level 3: Optimal balance between write latency (&lt;15ms) and file size</text>
-
-      <text x="16" y="92" class="sub-header">• Ephemeral Session Workspace:</text>
-      <text x="26" y="110" class="bullet"><tspan class="code-text">output/{request_id}/step_[1-5].png</tspan> — Micro-step artifacts for UI timeline</text>
-      <text x="26" y="128" class="bullet"><tspan class="code-text">output/{request_id}/enhanced_image.png</tspan> — Final pristine master artifact</text>
-      <text x="26" y="146" class="bullet"><tspan class="code-text">output/{request_id}/encoded_image.png</tspan> — Steganographic embedded container</text>
+    <g transform="translate(18, 50)">
+      <rect class="card" x="0" y="0" width="629" height="132" rx="10" stroke="#bbf7d0" />
+      <text class="txt" x="14" y="28">• Anchored to <tspan class="mono">backend/output/</tspan> (or <tspan class="mono">EMAGINE_OUTPUT_DIR</tspan>)</text>
+      <text class="txt" x="14" y="50">• Enhancement sessions: <tspan class="mono">output/{uuid12}/1_denoise.jpg .. 6_final.jpg</tspan></text>
+      <text class="txt" x="14" y="72">• Steganography carriers: <tspan class="mono">output/encoded_{uuid}.png</tspan> (strict lossless PNG)</text>
+      <text class="txt" x="14" y="94">• Served via <tspan class="mono">GET /output/{path}</tspan> with <tspan class="mono">commonpath</tspan> guard</text>
+      <text class="txt" x="14" y="116">• Automatic background eviction after 3600 seconds (1 hour TTL)</text>
     </g>
   </g>
 
-  <!-- ==================== LAYER 8: INTERACTIVE VISUALIZATION & VERIFICATION ==================== -->
-  <g transform="translate(820, 1765)">
-    <rect x="0" y="0" width="740" height="230" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-    <rect x="0" y="0" width="740" height="38" rx="14" fill="#475569" />
-    <text x="24" y="25" class="layer-title" fill="#ffffff">8. INTERACTIVE VISUALIZATION &amp; DECRYPTION</text>
+  <g transform="translate(735, 1308)">
+    <rect x="0" y="0" width="665" height="200" rx="14" fill="#faf5ff" stroke="#d8b4fe" stroke-width="2" />
+    <path d="M 14 0 H 651 A 14 14 0 0 1 665 14 V 36 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="#7c3aed" />
+    <text class="layer-hdr" x="20" y="24">5B. OPTIONAL HIGH-COMPUTE ARCHIVE (better_alternative/)</text>
 
-    <g transform="translate(20, 52)">
-      <rect x="0" y="0" width="700" height="160" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#card-shadow)" />
-      <text x="16" y="30" class="sub-header">• Real-Time Comparison Suite:</text>
-      <text x="26" y="48" class="bullet">Split-Wipe Slider: Dynamic CSS clip-path for instantaneous pixel-to-pixel comparison</text>
-      <text x="26" y="66" class="bullet">Side-by-Side Dual View: Synchronized canvas panning for structural inspection</text>
-
-      <text x="16" y="92" class="sub-header">• 6-Stage Timeline Inspector:</text>
-      <text x="26" y="110" class="bullet">Step-by-step artifact thumbnails, noise variance σ², and stage execution durations</text>
-
-      <text x="16" y="132" class="sub-header">• Payload Decryption &amp; Verification:</text>
-      <text x="26" y="150" class="bullet">Instant payload recovery terminal verifying the   Emagine integrity watermark</text>
+    <g transform="translate(18, 50)">
+      <rect class="card" x="0" y="0" width="629" height="132" rx="10" stroke="#e9d5ff" />
+      <text class="txt" x="14" y="28">• Inactive by default; activated via <tspan class="mono">EMAGINE_ENGINE_MODE=better_alternative</tspan></text>
+      <text class="txt" x="14" y="50">• <tspan class="mono">onnx_models/realesr-general-x4v3.onnx</tspan> (tiled ONNX Runtime inference)</text>
+      <text class="txt" x="14" y="72">• <tspan class="mono">realesrgan/</tspan> (Vulkan NCNN Linux/Windows binaries + model weights)</text>
+      <text class="txt" x="14" y="94">• <tspan class="mono">dnn_superres/</tspan> (ESPCN x2/x3/x4 TensorFlow frozen graphs)</text>
+      <text class="txt" x="14" y="116">• <tspan class="mono">cpp_steganography/</tspan> (C++17 source &amp; Makefile)</text>
     </g>
   </g>
 
-  <!-- Bottom Global Summary Banner -->
-  <g transform="translate(40, 2015)">
-    <rect x="0" y="0" width="1520" height="245" rx="14" fill="#0f172a" />
-    
-    <text x="30" y="38" font-size="16" font-weight="800" fill="#38bdf8" letter-spacing="0.5">EMAGINE END-TO-END SPECIFICATIONS &amp; PERFORMANCE BENCHMARKS</text>
-    
-    <g transform="translate(30, 58)">
-      <!-- Benchmark Table Box -->
-      <rect x="0" y="0" width="1460" height="165" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-      
-      <!-- Table Header -->
-      <rect x="0" y="0" width="1460" height="34" rx="8" fill="#0f172a"/>
-      <text x="30" y="22" font-size="11" font-weight="700" fill="#94a3b8">PIPELINE SUBSYSTEM</text>
-      <text x="320" y="22" font-size="11" font-weight="700" fill="#94a3b8">PRIMARY ENGINE</text>
-      <text x="620" y="22" font-size="11" font-weight="700" fill="#94a3b8">FALLBACK ENGINE</text>
-      <text x="920" y="22" font-size="11" font-weight="700" fill="#94a3b8">TYPICAL LATENCY</text>
-      <text x="1220" y="22" font-size="11" font-weight="700" fill="#94a3b8">RESOURCE PROFILE</text>
-
-      <!-- Row 1 -->
-      <line x1="0" y1="34" x2="1460" y2="34" stroke="#334155"/>
-      <text x="30" y="58" font-size="11" font-weight="600" fill="#f8fafc">1. Noise &amp; Luma Profiling</text>
-      <text x="320" y="58" font-size="11" font-weight="500" fill="#cbd5e1">NumPy 1.26 + OpenCV</text>
-      <text x="620" y="58" font-size="11" font-weight="500" fill="#cbd5e1">Direct Gaussian Diff</text>
-      <text x="920" y="58" font-size="11" font-weight="600" fill="#38bdf8">&lt; 15 ms</text>
-      <text x="1220" y="58" font-size="11" font-weight="500" fill="#94a3b8">~25 MB RAM</text>
-
-      <!-- Row 2 -->
-      <line x1="0" y1="67" x2="1460" y2="67" stroke="#334155"/>
-      <text x="30" y="91" font-size="11" font-weight="600" fill="#f8fafc">2. Neural Super-Resolution</text>
-      <text x="320" y="91" font-size="11" font-weight="500" fill="#cbd5e1">Real-ESRGAN Compact ONNX</text>
-      <text x="620" y="91" font-size="11" font-weight="500" fill="#cbd5e1">OpenCV ESPCN / Lanczos</text>
-      <text x="920" y="91" font-size="11" font-weight="600" fill="#38bdf8">~75 ms (2x) / 180 ms (4x)</text>
-      <text x="1220" y="91" font-size="11" font-weight="500" fill="#94a3b8">120 MB RAM (Cloud Safe)</text>
-
-      <!-- Row 3 -->
-      <line x1="0" y1="100" x2="1460" y2="100" stroke="#334155"/>
-      <text x="30" y="124" font-size="11" font-weight="600" fill="#f8fafc">3. Classical DIP Chain</text>
-      <text x="320" y="124" font-size="11" font-weight="500" fill="#cbd5e1">NLMeans + CLAHE + Unsharp</text>
-      <text x="620" y="124" font-size="11" font-weight="500" fill="#cbd5e1">Bilateral + HistEq</text>
-      <text x="920" y="124" font-size="11" font-weight="600" fill="#38bdf8">~85 ms</text>
-      <text x="1220" y="124" font-size="11" font-weight="500" fill="#94a3b8">~60 MB RAM</text>
-
-      <!-- Row 4 -->
-      <line x1="0" y1="133" x2="1460" y2="133" stroke="#334155"/>
-      <text x="30" y="155" font-size="11" font-weight="600" fill="#f8fafc">4. Steganography Engine</text>
-      <text x="320" y="155" font-size="11" font-weight="500" fill="#cbd5e1">Native C++17 Binary (-O3)</text>
-      <text x="620" y="155" font-size="11" font-weight="500" fill="#cbd5e1">steg_native.py (Bit-Exact)</text>
-      <text x="920" y="155" font-size="11" font-weight="600" fill="#38bdf8">&lt; 12 ms (C++) / 45 ms (Py)</text>
-      <text x="1220" y="155" font-size="11" font-weight="500" fill="#94a3b8">&lt; 15 MB RAM</text>
-    </g>
-  </g>
+  <!-- FOOTER BAR -->
+  <rect x="40" y="1530" width="1360" height="88" rx="12" fill="#0f172a" />
+  <text class="h3" x="64" y="1560" fill="#38bdf8">DEPLOYMENT &amp; VERIFICATION SUMMARY</text>
+  <text class="subtitle" x="64" y="1584">Split Cloud: Vercel SPA (frontend/) → Render FastAPI (backend/Procfile + gunicorn.conf.py)  |  Single-Service: backend/build.sh → FastAPI serves frontend/dist</text>
+  <text class="subtitle" x="64" y="1604">Database: None (stateless + ephemeral disk)  |  Auth: None (public utility)  |  Tests: pytest (backend/tests/) + ESLint + Vite production build</text>
 </svg>

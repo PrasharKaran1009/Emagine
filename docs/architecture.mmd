@@ -1,0 +1,72 @@
+flowchart TB
+    User(["User Browser"])
+
+    subgraph FE["Frontend SPA — React 19 + Vite 8 + React Router 7"]
+        direction TB
+        Header["Header.jsx\n(Engine Mode Badge + /docs link)"]
+        Sidebar["Sidebar.jsx\n(Route Nav + Theme Toggle)"]
+        subgraph Pages["Route Views"]
+            EnhPage["Enhancement.jsx\n(/ — 6-Stage Pipeline)"]
+            EncPage["Encode.jsx\n(/encode — Stego Embed)"]
+            DecPage["Decode.jsx\n(/decode — Stego Extract)"]
+        end
+        subgraph UIComps["Interactive Components"]
+            Upload["UploadBox.jsx\n(Dropzone + Canvas Sample)"]
+            Slider["ImageSlider.jsx\n(Split-Wipe / A-B / Side-by-Side / Zoom)"]
+            Timeline["ProcessingHistory.jsx\n(6-Stage Progress Timeline)"]
+            Anims["EncodeAnimation / DecodeAnimation"]
+        end
+        ApiClient["api/emagineApi.js + apiConfig.js\n(Fetch API + Line-Buffered NDJSON Reader)"]
+    end
+
+    subgraph BE["Backend API — FastAPI + Gunicorn/Uvicorn (Python 3.11)"]
+        direction TB
+        Routes["HTTP Routes (backend/app.py)\nGET /health | POST /process | POST /process_stream\nPOST /encode | POST /decode | GET /output/:path"]
+        Guards["Validation & Lifecycle\nUpload Size Cap | Path-Safe Guard\nUUID Session Dirs | Background TTL Pruner"]
+        Config["enhancement/utils/config.py\nEMAGINE_ENGINE_MODE: super_light | better_alternative"]
+
+        subgraph DIP["Enhancement Pipeline (backend/enhancement/)"]
+            direction TB
+            Analyzer["utils/analyzer.py\nBrightness | Laplacian Sharpness | Median-Blur Noise"]
+            S1["1. smoothing.py\nBilateral Filter (super_light)\nNLMeans (better_alternative)"]
+            S2["2. resize.py\nLanczos-4 + Laplacian Boost (super_light)\nONNX / Vulkan Real-ESRGAN (better_alternative)"]
+            S3["3. conversion.py\nHSV V-Channel CLAHE"]
+            S4["4. color_enhance.py\nHSV Saturation + Brightness/Contrast"]
+            S5["5. sharpening.py\nGaussian Unsharp Mask -> 6_final"]
+            Analyzer --> S1 --> S2 --> S3 --> S4 --> S5
+        end
+
+        subgraph STEG["Steganography Subsystem (encoding/ & decoding/)"]
+            direction TB
+            Bridge["encode_bridge.py / decode_bridge.py"]
+            PySteg["steg_native.py (Default)\nPure Python/NumPy Dual-Layer LSB\n16-bit Header + Layer 0/1 Spill + Emagine Signature"]
+            CppSteg["steganography.cpp (Optional better_alternative)\nCompiled C++17 CLI Binary (-O3)"]
+            Bridge --> PySteg
+            Bridge -.->|"EMAGINE_ENGINE_MODE=better_alternative"| CppSteg
+        end
+    end
+
+    subgraph STORAGE["Ephemeral Local Storage (backend/output/)"]
+        SessDir["output/{request_id}/\n1_denoise.jpg .. 6_final.jpg, result.jpg"]
+        StegoPng["output/encoded_{uuid}.png\n(Lossless PNG)"]
+    end
+
+    subgraph ALT["Optional High-Compute Archive (better_alternative/)"]
+        Models["realesr-general-x4v3.onnx\nrealesrgan-ncnn-vulkan + weights\nESPCN_x2/x3/x4.pb | C++ source"]
+    end
+
+    User --> FE
+    Pages --> UIComps
+    Pages --> ApiClient
+    Header -->|"GET /health"| Routes
+    ApiClient -->|"HTTP Multipart + NDJSON Stream"| Routes
+    Routes --> Guards
+    Routes -->|"asyncio.to_thread / StreamingResponse"| DIP
+    Routes -->|"asyncio.to_thread"| STEG
+    Config -.-> DIP
+    Config -.-> STEG
+    S5 -->|"JPEG step artifacts"| SessDir
+    STEG -->|"Lossless PNG"| StegoPng
+    Guards -.->|"TTL Prune > 3600s"| STORAGE
+    S2 -.->|"Optional better_alternative"| Models
+    STORAGE -->|"GET /output/{path}"| User

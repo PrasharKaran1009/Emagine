@@ -23,7 +23,12 @@ It is designed for dedicated servers, GPU hosts, or when you upgrade to a custom
 To switch Emagine from the default **Super-Light setup** to this **Better Alternative neural setup**:
 
 ### Option A: Via Environment Variable (Recommended)
-Set the following environment variable in your server dashboard (Render, Railway, VPS, Docker, or `.env` file):
+First install the optional neural dependencies alongside the base backend requirements:
+```bash
+pip install -r backend/requirements.txt -r better_alternative/requirements.txt
+```
+
+Then set the following environment variable in your server dashboard (Render, Railway, VPS, Docker, or `.env` file):
 
 ```env
 EMAGINE_ENGINE_MODE=better_alternative
